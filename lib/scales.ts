@@ -7,6 +7,8 @@ export type ScaleDegree =
   | '♭3'
   | '3'
   | '4'
+  | '♯4'
+  | '♯4/♭5'
   | '♭5'
   | '5'
   | '♯5'
@@ -36,8 +38,29 @@ export const SCALE_TEMPLATES: readonly ScaleTemplate[] = [
   {
     id: 'major',
     family: 'major',
-    label: 'Major',
+    label: 'Natural',
     tones: tones([0, 'R'], [2, '2'], [4, '3'], [5, '4'], [7, '5'], [9, '6'], [11, '7']),
+    notesPerString: 3,
+  },
+  {
+    id: 'lydian',
+    family: 'major',
+    label: 'Lydian',
+    tones: tones([0, 'R'], [2, '2'], [4, '3'], [6, '♯4'], [7, '5'], [9, '6'], [11, '7']),
+    notesPerString: 3,
+  },
+  {
+    id: 'mixolydian',
+    family: 'major',
+    label: 'Mixolydian',
+    tones: tones([0, 'R'], [2, '2'], [4, '3'], [5, '4'], [7, '5'], [9, '6'], [10, '♭7']),
+    notesPerString: 3,
+  },
+  {
+    id: 'harmonic-major',
+    family: 'major',
+    label: 'Harmonic Major',
+    tones: tones([0, 'R'], [2, '2'], [4, '3'], [5, '4'], [7, '5'], [8, '♭6'], [11, '7']),
     notesPerString: 3,
   },
   {
@@ -114,7 +137,7 @@ export const CUSTOM_DEGREE_OPTIONS: readonly ScaleTone[] = tones(
   [3, '♭3'],
   [4, '3'],
   [5, '4'],
-  [6, '♭5'],
+  [6, '♯4/♭5'],
   [7, '5'],
   [8, '♯5/♭6'],
   [9, '6'],
@@ -153,4 +176,50 @@ export function createCustomScaleTemplate(selectedSemitones: readonly number[]):
     tones: customTones,
     notesPerString: customTones.length <= 5 ? 2 : 3,
   }
+}
+
+export type ScaleStructure = {
+  third: Extract<ScaleDegree, '♭3' | '3'> | null
+  fifth: Extract<ScaleDegree, '♯4/♭5' | '♭5' | '5' | '♯5' | '♯5/♭6'> | null
+}
+
+const THIRD_DEGREES = new Set<ScaleDegree>(['♭3', '3'])
+const FIFTH_DEGREES = new Set<ScaleDegree>(['♯4/♭5', '♭5', '5', '♯5', '♯5/♭6'])
+const EMPHASIZED_DEGREES = new Set<ScaleDegree>([
+  'R',
+  ...THIRD_DEGREES,
+  ...FIFTH_DEGREES,
+])
+
+export function scaleStructure(scale: ScaleTemplate): ScaleStructure {
+  const degrees = scale.tones.map((tone) => tone.degree)
+  return {
+    third:
+      (degrees.find((degree) => THIRD_DEGREES.has(degree)) as ScaleStructure['third']) ??
+      null,
+    fifth:
+      (degrees.find((degree) => FIFTH_DEGREES.has(degree)) as ScaleStructure['fifth']) ??
+      null,
+  }
+}
+
+export function scaleDisplayName(scale: ScaleTemplate): string {
+  if (scale.family === 'major') {
+    return /major$/i.test(scale.label) ? scale.label : `${scale.label} major`
+  }
+  if (scale.family === 'minor') return `${scale.label} minor`
+  if (scale.family === 'pentatonic') return `${scale.label} pentatonic`
+  return scale.label
+}
+
+export function emphasizedDegrees(scale: ScaleTemplate): ScaleDegree[] {
+  return scale.tones
+    .map((tone) => tone.degree)
+    .filter((degree) => EMPHASIZED_DEGREES.has(degree))
+}
+
+export function otherDegrees(scale: ScaleTemplate): ScaleDegree[] {
+  return scale.tones
+    .map((tone) => tone.degree)
+    .filter((degree) => !EMPHASIZED_DEGREES.has(degree))
 }

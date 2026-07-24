@@ -21,11 +21,12 @@ import {
   DEFAULT_CUSTOM_SEMITONES,
   MAJOR_SCALE,
   createCustomScaleTemplate,
+  emphasizedDegrees,
+  otherDegrees,
+  scaleDisplayName,
   scaleTemplateById,
   scaleTemplatesForFamily,
-  type ScaleDegree,
   type ScaleFamily,
-  type ScaleTemplate,
 } from '@/lib/scales'
 import { cn } from '@/lib/utils'
 
@@ -48,7 +49,7 @@ export function FingeringVisualizer({ root }: { root: number }) {
     family === 'custom'
       ? createCustomScaleTemplate(customSemitones)
       : (scaleTemplateById(templateId) ?? MAJOR_SCALE)
-  const scaleName = displayScaleName(scale)
+  const scaleName = scaleDisplayName(scale)
 
   // "Fingers" labels are ambiguous when several positions overlap, so fall
   // back to scale-degree labels in the show-all view.
@@ -319,24 +320,4 @@ export function FingeringVisualizer({ root }: { root: number }) {
       </div>
     </div>
   )
-}
-
-function displayScaleName(scale: ScaleTemplate): string {
-  if (scale.family === 'minor') return `${scale.label} minor`
-  if (scale.family === 'pentatonic') return `${scale.label} pentatonic`
-  return scale.label
-}
-
-const EMPHASIZED = new Set<ScaleDegree>(['R', '♭3', '3', '♭5', '5', '♯5', '♯5/♭6'])
-
-function emphasizedDegrees(scale: ScaleTemplate): ScaleDegree[] {
-  return scale.tones
-    .map((tone) => tone.degree)
-    .filter((degree) => EMPHASIZED.has(degree))
-}
-
-function otherDegrees(scale: ScaleTemplate): ScaleDegree[] {
-  return scale.tones
-    .map((tone) => tone.degree)
-    .filter((degree) => !EMPHASIZED.has(degree))
 }

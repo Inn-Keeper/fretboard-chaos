@@ -4,6 +4,8 @@ import {
   CUSTOM_DEGREE_OPTIONS,
   SCALE_TEMPLATES,
   createCustomScaleTemplate,
+  scaleDisplayName,
+  scaleStructure,
   scaleTemplateById,
   scaleTemplatesForFamily,
   scaleToneOf,
@@ -11,6 +13,9 @@ import {
 
 const EXPECTED_FORMULAS: Record<string, string[]> = {
   major: ['R', '2', '3', '4', '5', '6', '7'],
+  lydian: ['R', '2', '3', '♯4', '5', '6', '7'],
+  mixolydian: ['R', '2', '3', '4', '5', '6', '♭7'],
+  'harmonic-major': ['R', '2', '3', '4', '5', '♭6', '7'],
   'natural-minor': ['R', '2', '♭3', '4', '5', '♭6', '♭7'],
   'harmonic-minor': ['R', '2', '♭3', '4', '5', '♭6', '7'],
   'melodic-minor': ['R', '2', '♭3', '4', '5', '6', '7'],
@@ -34,6 +39,10 @@ test('the registry contains every approved scale formula and NPS behavior', () =
 })
 
 test('templates can be selected by family', () => {
+  assert.deepEqual(
+    scaleTemplatesForFamily('major').map((template) => template.id),
+    ['major', 'lydian', 'mixolydian', 'harmonic-major'],
+  )
   assert.deepEqual(
     scaleTemplatesForFamily('minor').map((template) => template.id),
     ['natural-minor', 'harmonic-minor', 'melodic-minor'],
@@ -64,6 +73,30 @@ test('custom formulas stay in pitch order and choose 2NPS or 3NPS by size', () =
 test('custom degree options expose the approved chromatic formula choices', () => {
   assert.deepEqual(
     CUSTOM_DEGREE_OPTIONS.map((option) => option.degree),
-    ['R', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♯5/♭6', '6', '♭7', '7'],
+    ['R', '♭2', '2', '♭3', '3', '4', '♯4/♭5', '5', '♯5/♭6', '6', '♭7', '7'],
   )
+})
+
+test('scale structure preserves altered thirds and fifths without inventing tones', () => {
+  assert.deepEqual(scaleStructure(scaleTemplateById('half-diminished-pentatonic')!), {
+    third: '♭3',
+    fifth: '♭5',
+  })
+  assert.deepEqual(scaleStructure(scaleTemplateById('augmented-major-7-pentatonic')!), {
+    third: '3',
+    fifth: '♯5',
+  })
+  assert.deepEqual(scaleStructure(createCustomScaleTemplate([0, 2, 9])), {
+    third: null,
+    fifth: null,
+  })
+  assert.deepEqual(scaleStructure(createCustomScaleTemplate([0, 3, 6])), {
+    third: '♭3',
+    fifth: '♯4/♭5',
+  })
+})
+
+test('Major display names do not duplicate the word major', () => {
+  assert.equal(scaleDisplayName(scaleTemplateById('major')!), 'Natural major')
+  assert.equal(scaleDisplayName(scaleTemplateById('harmonic-major')!), 'Harmonic Major')
 })

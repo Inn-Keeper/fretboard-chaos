@@ -16,7 +16,7 @@ test('the fingering view exposes scale families and the default 3NPS geometry', 
   assert.match(html, /3 notes per string/)
   assert.match(html, /Other scale tones/)
   assert.match(html, />18</)
-  assert.match(html, /Guitar fretboard showing A Major scale fingering geometry/)
+  assert.match(html, /Guitar fretboard showing A Natural major scale fingering geometry/)
 })
 
 test('Show All uses dashed outlines while a single fingering stays solid', () => {
