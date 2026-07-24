@@ -6,4 +6,5 @@ out/
 .env*
 .DS_Store
 ._*
+.superpowers/
 guitar-fretboard-navigator.zip
