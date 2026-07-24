@@ -1,14 +1,18 @@
 // -----------------------------------------------------------------------------
-// Major-scale fingering geometry. Finger 1 launches a three-notes-per-string
+// Scale fingering geometry. Finger 1 launches the template's notes-per-string
 // pattern; fingers 2 and 3 anchor the root inside compact hand positions.
 // -----------------------------------------------------------------------------
 
 import {
   NUM_FRETS,
   OPEN_STRINGS,
-  scaleDegreeOf,
-  type ScaleDegree,
 } from './music'
+import {
+  MAJOR_SCALE,
+  scaleToneOf,
+  type ScaleDegree,
+  type ScaleTemplate,
+} from './scales'
 
 export type FingerId = 1 | 2 | 3
 export const FINGERING_FRETS = 18
@@ -33,7 +37,7 @@ export const FINGER_COLORS: Record<FingerId, string> = {
 
 // Plain-language description of how each starting finger reveals the scale.
 export const FINGER_DIRECTION: Record<FingerId, string> = {
-  1: 'The index anchors the root and launches three scale notes per string toward the higher strings.',
+  1: 'The index anchors the root and launches a notes-per-string path toward the higher strings.',
   2: 'The middle finger anchors the root inside a four-fret scale position balanced around your hand.',
   3: 'The ring finger anchors the root in a five-fret scale position that reaches back toward the nut.',
 }
@@ -51,7 +55,8 @@ export type FingeringResult = {
   root: number
   anchorString: number
   startFinger: FingerId
-  pattern: 'position' | 'three-notes-per-string'
+  pattern: 'position' | 'notes-per-string'
+  notesPerString: 2 | 3
   rootFret: number
   windowStart: number
   windowEnd: number
@@ -60,14 +65,15 @@ export type FingeringResult = {
   centroidFret: number
 }
 
-// Finger 1 uses 3NPS. Fingers 2 and 3 collect every major-scale tone inside
-// their compact hand position.
+// Finger 1 follows the template's NPS count. Fingers 2 and 3 collect each
+// selected scale tone inside their compact hand position.
 export function computeFingering(
   root: number,
   anchorString: number,
   startFinger: FingerId,
+  scale: ScaleTemplate = MAJOR_SCALE,
 ): FingeringResult {
-  if (startFinger === 1) return computeThreeNotesPerString(root, anchorString)
+  if (startFinger === 1) return computeNotesPerString(root, anchorString, scale)
 
   let rootFret = (((root - OPEN_STRINGS[anchorString]) % 12) + 12) % 12
   // The ring-finger shape stretches the index three frets behind the root.
@@ -81,13 +87,13 @@ export function computeFingering(
   for (let s = 0; s < OPEN_STRINGS.length; s++) {
     for (let f = windowStart; f <= windowEnd; f++) {
       const pitchClass = (OPEN_STRINGS[s] + f) % 12
-      const degree = scaleDegreeOf(pitchClass, root)
-      if (!degree) continue
+      const tone = scaleToneOf(pitchClass, root, scale)
+      if (!tone) continue
       notes.push({
         string: s,
         fret: f,
         pitchClass,
-        degree,
+        degree: tone.degree,
         finger: Math.max(1, startFinger + f - rootFret),
         isAnchor: s === anchorString && f === rootFret,
       })
@@ -102,6 +108,7 @@ export function computeFingering(
     anchorString,
     startFinger,
     pattern: 'position',
+    notesPerString: scale.notesPerString,
     rootFret,
     windowStart,
     windowEnd,
@@ -110,7 +117,7 @@ export function computeFingering(
   }
 }
 
-// Absolute open-string pitches let the 3NPS line continue upward in pitch when
+// Absolute open-string pitches let the NPS line continue upward in pitch when
 // it crosses to the next string.
 const OPEN_STRING_PITCHES = [40, 45, 50, 55, 59, 64]
 
@@ -118,18 +125,48 @@ function middleFinger(firstFret: number, middleFret: number, lastFret: number): 
   return middleFret - firstFret <= lastFret - middleFret ? 2 : 3
 }
 
-function nextScalePitch(pitch: number, root: number): number {
+function nextScalePitch(pitch: number, root: number, scale: ScaleTemplate): number {
   let next = pitch + 1
-  while (scaleDegreeOf(next % 12, root) === null) next++
+  while (scaleToneOf(next % 12, root, scale) === null) next++
   return next
 }
 
-function computeThreeNotesPerString(root: number, anchorString: number): FingeringResult {
+function playablePitches(
+  string: number,
+  root: number,
+  scale: ScaleTemplate,
+  count: 2 | 3,
+  preferredFret: number,
+  requiredPitch?: number,
+): number[] {
+  const openPitch = OPEN_STRING_PITCHES[string]
+  const candidates = Array.from({ length: FINGERING_FRETS }, (_, index) => openPitch + index + 1)
+    .filter((pitch) => scaleToneOf(pitch % 12, root, scale) !== null)
+    .sort(
+      (a, b) =>
+        Math.abs(a - openPitch - preferredFret) -
+          Math.abs(b - openPitch - preferredFret) || a - b,
+    )
+
+  const selected = requiredPitch ? [requiredPitch] : []
+  for (const pitch of candidates) {
+    if (selected.length === count) break
+    if (!selected.includes(pitch)) selected.push(pitch)
+  }
+  return selected.sort((a, b) => a - b)
+}
+
+function computeNotesPerString(
+  root: number,
+  anchorString: number,
+  scale: ScaleTemplate,
+): FingeringResult {
   let rootFret = (((root - OPEN_STRINGS[anchorString]) % 12) + 12) % 12
   if (rootFret < 1) rootFret += 12
 
   const notes: FingerNote[] = []
   let previousPitch = OPEN_STRING_PITCHES[anchorString] + rootFret
+  const count = scale.notesPerString
 
   for (let string = anchorString; string < OPEN_STRINGS.length; string++) {
     let firstPitch =
@@ -137,33 +174,58 @@ function computeThreeNotesPerString(root: number, anchorString: number): Fingeri
 
     while (
       string !== anchorString &&
-      (firstPitch <= previousPitch || scaleDegreeOf(firstPitch % 12, root) === null)
+      (firstPitch <= previousPitch || scaleToneOf(firstPitch % 12, root, scale) === null)
     ) {
       firstPitch++
     }
 
-    const secondPitch = nextScalePitch(firstPitch, root)
-    const thirdPitch = nextScalePitch(secondPitch, root)
-    const pitches = [firstPitch, secondPitch, thirdPitch]
-    const frets = pitches.map((pitch) => pitch - OPEN_STRING_PITCHES[string])
-    const fingers = [
-      1,
-      middleFinger(frets[0], frets[1], frets[2]),
-      4,
-    ] as const
+    const pitches = [firstPitch]
+    while (pitches.length < count) {
+      pitches.push(nextScalePitch(pitches[pitches.length - 1], root, scale))
+    }
+
+    const openPitch = OPEN_STRING_PITCHES[string]
+    if (pitches.some((pitch) => pitch - openPitch < 1 || pitch - openPitch > FINGERING_FRETS)) {
+      const preferredFret = Math.min(
+        FINGERING_FRETS,
+        Math.max(1, previousPitch - openPitch),
+      )
+      pitches.splice(
+        0,
+        pitches.length,
+        ...playablePitches(
+          string,
+          root,
+          scale,
+          count,
+          preferredFret,
+          string === anchorString ? previousPitch : undefined,
+        ),
+      )
+    }
+
+    const frets = pitches.map((pitch) => pitch - openPitch)
+    const fingers =
+      count === 2
+        ? ([1, 4] as const)
+        : ([1, middleFinger(frets[0], frets[1], frets[2]), 4] as const)
 
     pitches.forEach((pitch, index) => {
+      const tone = scaleToneOf(pitch % 12, root, scale)!
       notes.push({
         string,
         fret: frets[index],
         pitchClass: pitch % 12,
-        degree: scaleDegreeOf(pitch % 12, root)!,
-        finger: fingers[index],
-        isAnchor: string === anchorString && index === 0,
+        degree: tone.degree,
+        finger:
+          string === anchorString && pitch === previousPitch
+            ? 1
+            : fingers[index],
+        isAnchor: string === anchorString && pitch === previousPitch,
       })
     })
 
-    previousPitch = thirdPitch
+    previousPitch = pitches[pitches.length - 1]
   }
 
   const frets = notes.map((note) => note.fret)
@@ -171,7 +233,8 @@ function computeThreeNotesPerString(root: number, anchorString: number): Fingeri
     root,
     anchorString,
     startFinger: 1,
-    pattern: 'three-notes-per-string',
+    pattern: 'notes-per-string',
+    notesPerString: count,
     rootFret,
     windowStart: Math.min(...frets),
     windowEnd: Math.max(...frets),
@@ -184,6 +247,9 @@ function computeThreeNotesPerString(root: number, anchorString: number): Fingeri
 export function computeAllFingerings(
   root: number,
   anchorString: number,
+  scale: ScaleTemplate = MAJOR_SCALE,
 ): FingeringResult[] {
-  return ([1, 2, 3] as FingerId[]).map((f) => computeFingering(root, anchorString, f))
+  return ([1, 2, 3] as FingerId[]).map((f) =>
+    computeFingering(root, anchorString, f, scale),
+  )
 }

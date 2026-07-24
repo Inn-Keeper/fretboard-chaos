@@ -1,7 +1,9 @@
 'use client'
 
 import { useState } from 'react'
+import { CustomScaleBuilder } from '@/components/custom-scale-builder'
 import { FingeringFretboard } from '@/components/fingering-fretboard'
+import { ScaleSelector } from '@/components/scale-selector'
 import {
   ANCHOR_LABELS,
   ANCHOR_STRINGS,
@@ -17,8 +19,17 @@ import {
   SCALE_DEGREE_COLORS,
   SCALE_DEGREE_LABELS,
   noteName,
-  type ScaleDegree,
 } from '@/lib/music'
+import {
+  DEFAULT_CUSTOM_SEMITONES,
+  MAJOR_SCALE,
+  createCustomScaleTemplate,
+  scaleTemplateById,
+  scaleTemplatesForFamily,
+  type ScaleDegree,
+  type ScaleFamily,
+  type ScaleTemplate,
+} from '@/lib/scales'
 import { cn } from '@/lib/utils'
 
 type LabelMode = 'finger' | 'note' | 'degree'
@@ -31,6 +42,17 @@ export function FingeringVisualizer() {
   const [startFinger, setStartFinger] = useState<FingerId>(1)
   const [labelMode, setLabelMode] = useState<LabelMode>('degree')
   const [showAll, setShowAll] = useState(false)
+  const [family, setFamily] = useState<ScaleFamily>('major')
+  const [templateId, setTemplateId] = useState(MAJOR_SCALE.id)
+  const [customSemitones, setCustomSemitones] = useState<number[]>([
+    ...DEFAULT_CUSTOM_SEMITONES,
+  ])
+
+  const scale =
+    family === 'custom'
+      ? createCustomScaleTemplate(customSemitones)
+      : (scaleTemplateById(templateId) ?? MAJOR_SCALE)
+  const scaleName = displayScaleName(scale)
 
   // "Fingers" labels are ambiguous when several positions overlap, so fall
   // back to scale-degree labels in the show-all view.
@@ -38,8 +60,14 @@ export function FingeringVisualizer() {
     showAll && labelMode === 'finger' ? 'degree' : labelMode
 
   const results = showAll
-    ? computeAllFingerings(root, anchorString)
-    : [computeFingering(root, anchorString, startFinger)]
+    ? computeAllFingerings(root, anchorString, scale)
+    : [computeFingering(root, anchorString, startFinger, scale)]
+
+  const selectFamily = (nextFamily: ScaleFamily) => {
+    setFamily(nextFamily)
+    const firstTemplate = scaleTemplatesForFamily(nextFamily)[0]
+    if (firstTemplate) setTemplateId(firstTemplate.id)
+  }
 
   return (
     <div id="fingering-tool" className="scroll-mt-20">
@@ -48,22 +76,36 @@ export function FingeringVisualizer() {
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-              Major-scale geometry
+              Scale geometry
             </p>
             <h3 className="mt-1 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              {noteName(root)} <span className="text-primary">major</span>
+              {noteName(root)} <span className="text-primary">{scaleName}</span>
             </h3>
           </div>
           <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
             {showAll
-              ? `All three major-scale geometries from the root on the ${ANCHOR_LABELS[anchorString]} string, overlaid across the neck.`
+              ? `All three ${scaleName} geometries from the root on the ${ANCHOR_LABELS[anchorString]} string, overlaid across the neck.`
               : startFinger === 1
-                ? `Start on the ${ANCHOR_LABELS[anchorString]}-string root with your index finger, then follow 3 notes per string toward the higher strings.`
+                ? `Start on the ${ANCHOR_LABELS[anchorString]}-string root with your index finger, then follow ${scale.notesPerString} notes per string toward the higher strings.`
                 : `Anchor the ${ANCHOR_LABELS[anchorString]}-string root with your ${FINGER_LABELS[
                     startFinger
-                  ].toLowerCase()} finger and see every scale tone inside the compact position.`}
+                  ].toLowerCase()} finger and see the ${scaleName} tones inside the compact position.`}
           </p>
         </div>
+
+        <ScaleSelector
+          family={family}
+          templateId={templateId}
+          onFamilyChange={selectFamily}
+          onTemplateChange={setTemplateId}
+        />
+
+        {family === 'custom' && (
+          <CustomScaleBuilder
+            selectedSemitones={customSemitones}
+            onChange={setCustomSemitones}
+          />
+        )}
 
         {/* Root selector */}
         <Control label="Root note">
@@ -186,7 +228,7 @@ export function FingeringVisualizer() {
           <div>
             <p className="text-sm font-medium text-foreground">Show all starting fingers</p>
             <p className="text-xs text-muted-foreground">
-              Overlay the 3NPS and both compact positions.
+              Overlay the {scale.notesPerString}NPS and both compact positions.
             </p>
           </div>
           <button
@@ -209,11 +251,16 @@ export function FingeringVisualizer() {
         </div>
 
         {/* Board */}
-        <FingeringFretboard results={results} labelMode={effectiveLabel} showAll={showAll} />
+        <FingeringFretboard
+          results={results}
+          labelMode={effectiveLabel}
+          showAll={showAll}
+          scaleLabel={scaleName}
+        />
 
         {/* Legend */}
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-4">
-          {(['R', '3', '5'] as ScaleDegree[]).map((degree) => (
+          {emphasizedDegrees(scale).map((degree) => (
             <div key={degree} className="flex items-center gap-2">
               <span
                 className="h-3.5 w-3.5 rounded-full"
@@ -224,15 +271,17 @@ export function FingeringVisualizer() {
               </span>
             </div>
           ))}
-          <div className="flex items-center gap-2">
-            <span
-              className="h-3.5 w-3.5 rounded-full"
-              style={{ backgroundColor: SCALE_DEGREE_COLORS['2'] }}
-            />
-            <span className="text-sm text-muted-foreground">
-              Other scale tones · 2, 4, 6, 7
-            </span>
-          </div>
+          {otherDegrees(scale).length > 0 && (
+            <div className="flex items-center gap-2">
+              <span
+                className="h-3.5 w-3.5 rounded-full"
+                style={{ backgroundColor: SCALE_DEGREE_COLORS['2'] }}
+              />
+              <span className="text-sm text-muted-foreground">
+                Other scale tones · {otherDegrees(scale).join(', ')}
+              </span>
+            </div>
+          )}
           {!showAll && (
             <div className="flex items-center gap-2">
               <span className="h-3.5 w-3.5 rounded-full border-2 border-[oklch(0.98_0.01_90)]" />
@@ -286,7 +335,9 @@ export function FingeringVisualizer() {
                 </span>
               </div>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                {FINGER_DIRECTION[f]}
+                {f === 1
+                  ? `The index anchors the root and launches ${scale.notesPerString} scale notes per string toward the higher strings.`
+                  : FINGER_DIRECTION[f]}
               </p>
             </button>
           )
@@ -294,6 +345,26 @@ export function FingeringVisualizer() {
       </div>
     </div>
   )
+}
+
+function displayScaleName(scale: ScaleTemplate): string {
+  if (scale.family === 'minor') return `${scale.label} minor`
+  if (scale.family === 'pentatonic') return `${scale.label} pentatonic`
+  return scale.label
+}
+
+const EMPHASIZED = new Set<ScaleDegree>(['R', '♭3', '3', '♭5', '5', '♯5', '♯5/♭6'])
+
+function emphasizedDegrees(scale: ScaleTemplate): ScaleDegree[] {
+  return scale.tones
+    .map((tone) => tone.degree)
+    .filter((degree) => EMPHASIZED.has(degree))
+}
+
+function otherDegrees(scale: ScaleTemplate): ScaleDegree[] {
+  return scale.tones
+    .map((tone) => tone.degree)
+    .filter((degree) => !EMPHASIZED.has(degree))
 }
 
 function Control({ label, children }: { label: string; children: React.ReactNode }) {

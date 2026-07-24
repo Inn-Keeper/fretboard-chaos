@@ -3,6 +3,10 @@
 // Standard tuning, major chords. Everything is derived so the data stays honest.
 // -----------------------------------------------------------------------------
 
+import type { ScaleDegree } from './scales'
+
+export type { ScaleDegree } from './scales'
+
 export const NOTE_NAMES = [
   'C',
   'C#',
@@ -26,7 +30,6 @@ export const STRING_LABELS = ['E', 'A', 'D', 'G', 'B', 'E']
 export const NUM_FRETS = 15
 
 export type Interval = 'R' | '3' | '5'
-export type ScaleDegree = 'R' | '2' | '3' | '4' | '5' | '6' | '7'
 export type ShapeId = 'C' | 'A' | 'G' | 'E' | 'D'
 
 export const SHAPE_ORDER: ShapeId[] = ['C', 'A', 'G', 'E', 'D']
@@ -192,21 +195,35 @@ const OTHER_SCALE_TONE = 'oklch(0.66 0.02 260)'
 
 export const SCALE_DEGREE_COLORS: Record<ScaleDegree, string> = {
   R: INTERVAL_COLORS.R,
+  '♭2': OTHER_SCALE_TONE,
   '2': OTHER_SCALE_TONE,
+  '♭3': INTERVAL_COLORS['3'],
   '3': INTERVAL_COLORS['3'],
   '4': OTHER_SCALE_TONE,
+  '♭5': INTERVAL_COLORS['5'],
   '5': INTERVAL_COLORS['5'],
+  '♯5': INTERVAL_COLORS['5'],
+  '♭6': OTHER_SCALE_TONE,
+  '♯5/♭6': INTERVAL_COLORS['5'],
   '6': OTHER_SCALE_TONE,
+  '♭7': OTHER_SCALE_TONE,
   '7': OTHER_SCALE_TONE,
 }
 
 export const SCALE_DEGREE_LABELS: Record<ScaleDegree, string> = {
   R: 'Root',
+  '♭2': 'Minor 2nd',
   '2': 'Major 2nd',
+  '♭3': 'Minor 3rd',
   '3': 'Major 3rd',
   '4': 'Perfect 4th',
+  '♭5': 'Diminished 5th',
   '5': 'Perfect 5th',
+  '♯5': 'Augmented 5th',
+  '♭6': 'Minor 6th',
+  '♯5/♭6': 'Augmented 5th / Minor 6th',
   '6': 'Major 6th',
+  '♭7': 'Minor 7th',
   '7': 'Major 7th',
 }
 

@@ -19,7 +19,7 @@ The links are:
 
 ## Presentation
 
-- Keep the existing footer description and scope text.
+- Keep the current footer description unchanged.
 - Place the credit line beneath them with the existing muted typography.
 - Use understated hover color changes and visible keyboard focus.
 - Open external links in a new tab with `rel="noreferrer"`.

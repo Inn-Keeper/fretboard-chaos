@@ -20,6 +20,7 @@ type Props = {
   results: FingeringResult[]
   labelMode: LabelMode
   showAll: boolean
+  scaleLabel?: string
 }
 
 // Shared board geometry (matches the CAGED board).
@@ -64,7 +65,12 @@ function convexHull(points: Pt[]): Pt[] {
 // A note in the deduped union across the drawn positions.
 type UnionNote = FingerNote
 
-export function FingeringFretboard({ results, labelMode, showAll }: Props) {
+export function FingeringFretboard({
+  results,
+  labelMode,
+  showAll,
+  scaleLabel = 'Major',
+}: Props) {
   // Union of the notes across every drawn position, deduped by string+fret.
   const unionMap = new Map<string, UnionNote>()
   for (const r of results) {
@@ -114,7 +120,7 @@ export function FingeringFretboard({ results, labelMode, showAll }: Props) {
     <div
       className="w-full overflow-x-auto pb-2"
       role="img"
-      aria-label="Guitar fretboard showing major-scale fingering geometry"
+      aria-label={`Guitar fretboard showing ${noteName(results[0].root)} ${scaleLabel} scale fingering geometry`}
     >
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
@@ -302,7 +308,7 @@ export function FingeringFretboard({ results, labelMode, showAll }: Props) {
           />
         )}
 
-        {/* Major-scale notes, with the chord tones R / 3 / 5 emphasized. */}
+        {/* Scale notes, with root, third, and fifth functions emphasized. */}
         {unionNotes.map((n) => {
           const cx = noteX(n.fret)
           const cy = stringY(n.string)

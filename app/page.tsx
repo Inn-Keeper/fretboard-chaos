@@ -71,9 +71,9 @@ export default function Page() {
             One root, three fingers, three scale geometries.
           </h2>
           <p className="mt-5 max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground">
-            CAGED maps chords to five fixed shapes. This view fills the major scale around one
-            anchored root instead. Start with the index for a three-notes-per-string path, or use
-            the middle and ring fingers to reveal two compact positions.
+            CAGED maps chords to five fixed shapes. This view maps any selected scale around one
+            anchored root instead. Follow a scale-appropriate notes-per-string path with the
+            index, or use the middle and ring fingers to reveal two compact positions.
           </p>
           <div className="mt-10">
             <FingeringVisualizer />
@@ -82,9 +82,39 @@ export default function Page() {
       </main>
 
       <footer className="border-t border-border">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:px-6">
-          <p>Fretboard — an interactive way to learn the guitar neck.</p>
-          <p className="font-mono text-xs">Standard tuning · Major chords and scales</p>
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-muted-foreground sm:px-6">
+          <div className="flex flex-col items-center justify-between gap-2 sm:flex-row">
+            <p>Fretboard — an interactive way to kill the pain and play some music after all!</p>
+          </div>
+          <p className="text-center text-xs sm:text-left">
+            Developed by Dalton Castro ·{' '}
+            <a
+              href="https://se.linkedin.com/in/dalton-castro-5a724963"
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-sm underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              LinkedIn
+            </a>{' '}
+            ·{' '}
+            <a
+              href="https://github.com/Inn-Keeper"
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-sm underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              GitHub
+            </a>{' '}
+            ·{' '}
+            <a
+              href="https://ignitedband.com"
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-sm underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              Ignited
+            </a>
+          </p>
         </div>
       </footer>
     </div>

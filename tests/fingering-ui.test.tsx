@@ -4,14 +4,19 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { FingeringFretboard } from '../components/fingering-fretboard'
 import { FingeringVisualizer } from '../components/fingering-visualizer'
 import { computeAllFingerings, computeFingering } from '../lib/fingering'
+import { scaleTemplateById } from '../lib/scales'
 
-test('the fingering view explains major-scale and 3NPS geometry', () => {
+test('the fingering view exposes scale families and the default 3NPS geometry', () => {
   const html = renderToStaticMarkup(<FingeringVisualizer />)
 
-  assert.match(html, /Major-scale geometry/)
+  assert.match(html, /Scale geometry/)
+  assert.match(html, /Scale family/)
+  assert.match(html, />Pentatonic</)
+  assert.match(html, />Custom</)
   assert.match(html, /3 notes per string/)
   assert.match(html, /Other scale tones/)
   assert.match(html, />18</)
+  assert.match(html, /Guitar fretboard showing A Major scale fingering geometry/)
 })
 
 test('Show All uses dashed outlines while a single fingering stays solid', () => {
@@ -39,4 +44,20 @@ test('Show All uses dashed outlines while a single fingering stays solid', () =>
   assert.match(single, /<polygon/)
   assert.doesNotMatch(single, /stroke-dasharray/)
   assert.doesNotMatch(single, /fill-opacity/)
+})
+
+test('the fretboard accessibility label follows the active scale', () => {
+  const scale = scaleTemplateById('minor-7-pentatonic')!
+  const html = renderToStaticMarkup(
+    <FingeringFretboard
+      results={[computeFingering(9, 0, 1, scale)]}
+      labelMode="degree"
+      showAll={false}
+      scaleLabel="Minor 7 pentatonic"
+    />,
+  )
+
+  assert.match(html, /Guitar fretboard showing A Minor 7 pentatonic scale fingering geometry/)
+  assert.match(html, />♭3</)
+  assert.doesNotMatch(html, /major-scale fingering/)
 })
