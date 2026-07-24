@@ -1,5 +1,3 @@
-'use client'
-
 import {
   CUSTOM_DEGREE_OPTIONS,
   createCustomScaleTemplate,

@@ -1,12 +1,9 @@
-'use client'
-
 import { useState } from 'react'
 import { Fretboard } from '@/components/fretboard'
 import { SHAPE_INFO } from '@/lib/caged-notes'
 import {
   INTERVAL_COLORS,
   INTERVAL_LABELS,
-  NOTE_NAMES,
   SHAPE_COLORS,
   SHAPE_ORDER,
   noteName,
@@ -18,8 +15,7 @@ import { cn } from '@/lib/utils'
 type ColorMode = 'interval' | 'shape'
 type LabelMode = 'note' | 'degree'
 
-export function CagedVisualizer() {
-  const [root, setRoot] = useState(0) // C
+export function CagedVisualizer({ root }: { root: number }) {
   const [activeShapes, setActiveShapes] = useState<ShapeId[]>([...SHAPE_ORDER])
   const [colorMode, setColorMode] = useState<ColorMode>('interval')
   const [labelMode, setLabelMode] = useState<LabelMode>('note')
@@ -35,7 +31,7 @@ export function CagedVisualizer() {
   const setAll = () => setActiveShapes(allOn ? [] : [...SHAPE_ORDER])
 
   return (
-    <section id="visualizer" className="scroll-mt-20">
+    <div>
       <div className="rounded-2xl border border-border bg-card p-4 shadow-2xl sm:p-6">
         {/* Chord readout */}
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
@@ -52,28 +48,6 @@ export function CagedVisualizer() {
             same notes.
           </p>
         </div>
-
-        {/* Root selector */}
-        <Control label="Root note">
-          <div className="flex flex-wrap gap-1.5">
-            {NOTE_NAMES.map((name, i) => (
-              <button
-                key={name}
-                type="button"
-                onClick={() => setRoot(i)}
-                aria-pressed={root === i}
-                className={cn(
-                  'min-h-11 min-w-11 rounded-lg px-3 font-mono text-sm font-medium transition-colors',
-                  root === i
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-secondary text-secondary-foreground hover:bg-accent',
-                )}
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-        </Control>
 
         {/* Shape toggles */}
         <Control label="CAGED shapes">
@@ -197,7 +171,7 @@ export function CagedVisualizer() {
           )
         })}
       </div>
-    </section>
+    </div>
   )
 }
 

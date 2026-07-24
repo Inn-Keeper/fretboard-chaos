@@ -1,7 +1,6 @@
-import { CagedVisualizer } from '@/components/caged-visualizer'
-import { FingeringVisualizer } from '@/components/fingering-visualizer'
+import { FretboardLab } from '@/components/fretboard-lab'
 
-export default function Page() {
+export default function App() {
   return (
     <div className="min-h-dvh bg-background">
       <header className="sticky top-0 z-10 border-b border-border bg-background/80 backdrop-blur-md">
@@ -34,8 +33,8 @@ export default function Page() {
           </p>
         </section>
 
-        {/* Visualizer */}
-        <CagedVisualizer />
+        {/* Shared musical context and geometry maps */}
+        <FretboardLab />
 
         {/* Explainer */}
         <section className="border-t border-border py-14 sm:py-20">
@@ -58,25 +57,6 @@ export default function Page() {
               title="One chord, five windows"
               body="Because every shape spells the same chord, you can see the root, third and fifth repeat across the neck and start improvising anywhere."
             />
-          </div>
-        </section>
-
-        {/* Fingering topology */}
-        <section id="fingering" className="scroll-mt-20 border-t border-border py-14 sm:py-20">
-          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
-            <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-            A second topology, in parallel to CAGED
-          </p>
-          <h2 className="max-w-3xl text-balance text-3xl font-semibold leading-tight tracking-tight text-foreground sm:text-4xl">
-            One root, three fingers, three scale geometries.
-          </h2>
-          <p className="mt-5 max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground">
-            CAGED maps chords to five fixed shapes. This view maps any selected scale around one
-            anchored root instead. Follow a scale-appropriate notes-per-string path with the
-            index, or use the middle and ring fingers to reveal two compact positions.
-          </p>
-          <div className="mt-10">
-            <FingeringVisualizer />
           </div>
         </section>
       </main>

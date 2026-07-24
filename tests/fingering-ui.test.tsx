@@ -7,9 +7,9 @@ import { computeAllFingerings, computeFingering } from '../lib/fingering'
 import { scaleTemplateById } from '../lib/scales'
 
 test('the fingering view exposes scale families and the default 3NPS geometry', () => {
-  const html = renderToStaticMarkup(<FingeringVisualizer />)
+  const html = renderToStaticMarkup(<FingeringVisualizer root={9} />)
 
-  assert.match(html, /Scale geometry/)
+  assert.match(html, /Now viewing/)
   assert.match(html, /Scale family/)
   assert.match(html, />Pentatonic</)
   assert.match(html, />Custom</)

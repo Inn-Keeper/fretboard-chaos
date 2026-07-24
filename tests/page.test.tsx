@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { renderToStaticMarkup } from 'react-dom/server'
-import Page from '../app/page'
+import App from '../src/App'
 
 test('the footer credits Dalton Castro and links his profiles and band', () => {
-  const html = renderToStaticMarkup(<Page />)
+  const html = renderToStaticMarkup(<App />)
 
   assert.match(html, /Developed by Dalton Castro/)
   assert.ok(html.includes('href="https://se.linkedin.com/in/dalton-castro-5a724963"'))

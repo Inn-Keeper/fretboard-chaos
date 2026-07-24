@@ -1,5 +1,3 @@
-'use client'
-
 import {
   DOUBLE_MARKERS,
   FRET_MARKERS,

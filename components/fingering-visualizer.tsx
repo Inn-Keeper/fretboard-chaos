@@ -1,5 +1,3 @@
-'use client'
-
 import { useState } from 'react'
 import { CustomScaleBuilder } from '@/components/custom-scale-builder'
 import { FingeringFretboard } from '@/components/fingering-fretboard'
@@ -15,7 +13,6 @@ import {
   type FingerId,
 } from '@/lib/fingering'
 import {
-  NOTE_NAMES,
   SCALE_DEGREE_COLORS,
   SCALE_DEGREE_LABELS,
   noteName,
@@ -36,8 +33,7 @@ type LabelMode = 'finger' | 'note' | 'degree'
 
 const FINGERS: FingerId[] = [1, 2, 3]
 
-export function FingeringVisualizer() {
-  const [root, setRoot] = useState(9) // A
+export function FingeringVisualizer({ root }: { root: number }) {
   const [anchorString, setAnchorString] = useState(0) // low E
   const [startFinger, setStartFinger] = useState<FingerId>(1)
   const [labelMode, setLabelMode] = useState<LabelMode>('degree')
@@ -76,7 +72,7 @@ export function FingeringVisualizer() {
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-              Scale geometry
+              Now viewing
             </p>
             <h3 className="mt-1 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
               {noteName(root)} <span className="text-primary">{scaleName}</span>
@@ -106,28 +102,6 @@ export function FingeringVisualizer() {
             onChange={setCustomSemitones}
           />
         )}
-
-        {/* Root selector */}
-        <Control label="Root note">
-          <div className="flex flex-wrap gap-1.5">
-            {NOTE_NAMES.map((name, i) => (
-              <button
-                key={name}
-                type="button"
-                onClick={() => setRoot(i)}
-                aria-pressed={root === i}
-                className={cn(
-                  'min-h-11 min-w-11 rounded-lg px-3 font-mono text-sm font-medium transition-colors',
-                  root === i
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-secondary text-secondary-foreground hover:bg-accent',
-                )}
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-        </Control>
 
         <div className="mb-6 grid gap-4 sm:grid-cols-3">
           {/* Anchor string */}
@@ -365,15 +339,4 @@ function otherDegrees(scale: ScaleTemplate): ScaleDegree[] {
   return scale.tones
     .map((tone) => tone.degree)
     .filter((degree) => !EMPHASIZED.has(degree))
-}
-
-function Control({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="mb-5">
-      <p className="mb-2 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-        {label}
-      </p>
-      {children}
-    </div>
-  )
 }
