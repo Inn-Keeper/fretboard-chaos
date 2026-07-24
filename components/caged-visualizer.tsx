@@ -2,18 +2,22 @@ import { useState } from 'react'
 import { Fretboard } from '@/components/fretboard'
 import { SHAPE_INFO } from '@/lib/caged-notes'
 import {
-  INTERVAL_COLORS,
-  INTERVAL_LABELS,
+  SCALE_DEGREE_COLORS,
+  SCALE_DEGREE_LABELS,
   SHAPE_COLORS,
   SHAPE_ORDER,
   noteName,
-  type Interval,
   type ShapeId,
 } from '@/lib/music'
-import { scaleDisplayName, type ScaleTemplate } from '@/lib/scales'
+import {
+  emphasizedDegrees,
+  otherDegrees,
+  scaleDisplayName,
+  type ScaleTemplate,
+} from '@/lib/scales'
 import { cn } from '@/lib/utils'
 
-type ColorMode = 'interval' | 'shape'
+type ColorMode = 'degree' | 'shape'
 type LabelMode = 'note' | 'degree'
 
 export function CagedVisualizer({
@@ -24,7 +28,7 @@ export function CagedVisualizer({
   scale: ScaleTemplate
 }) {
   const [activeShapes, setActiveShapes] = useState<ShapeId[]>([...SHAPE_ORDER])
-  const [colorMode, setColorMode] = useState<ColorMode>('interval')
+  const [colorMode, setColorMode] = useState<ColorMode>('degree')
   const [labelMode, setLabelMode] = useState<LabelMode>('note')
   const [showOutlines, setShowOutlines] = useState(true)
 
@@ -51,8 +55,7 @@ export function CagedVisualizer({
             </h2>
           </div>
           <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
-            The same chord, mapped five ways across the neck. Every shape shares the exact
-            same notes.
+            Five chord-rooted windows filled with the same selected scale.
           </p>
         </div>
 
@@ -100,7 +103,7 @@ export function CagedVisualizer({
             value={colorMode}
             onChange={(v) => setColorMode(v as ColorMode)}
             options={[
-              { value: 'interval', label: 'Interval' },
+              { value: 'degree', label: 'Degree' },
               { value: 'shape', label: 'Shape' },
             ]}
           />
@@ -127,6 +130,7 @@ export function CagedVisualizer({
         {/* The board */}
         <Fretboard
           root={root}
+          scale={scale}
           shapes={activeShapes}
           colorMode={colorMode}
           labelMode={labelMode}
@@ -135,13 +139,27 @@ export function CagedVisualizer({
 
         {/* Legend */}
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-4">
-          {colorMode === 'interval'
-            ? (['R', '3', '5'] as Interval[]).map((iv) => (
-                <LegendItem key={iv} color={INTERVAL_COLORS[iv]} label={INTERVAL_LABELS[iv]} />
-              ))
-            : SHAPE_ORDER.map((id) => (
-                <LegendItem key={id} color={SHAPE_COLORS[id]} label={`${id} shape`} />
+          {colorMode === 'degree' ? (
+            <>
+              {emphasizedDegrees(scale).map((degree) => (
+                <LegendItem
+                  key={degree}
+                  color={SCALE_DEGREE_COLORS[degree]}
+                  label={SCALE_DEGREE_LABELS[degree]}
+                />
               ))}
+              {otherDegrees(scale).length > 0 && (
+                <LegendItem
+                  color={SCALE_DEGREE_COLORS['2']}
+                  label={`Other scale tones · ${otherDegrees(scale).join(', ')}`}
+                />
+              )}
+            </>
+          ) : (
+            SHAPE_ORDER.map((id) => (
+                <LegendItem key={id} color={SHAPE_COLORS[id]} label={`${id} shape`} />
+              ))
+          )}
         </div>
       </div>
 

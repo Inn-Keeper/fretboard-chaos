@@ -32,3 +32,14 @@ test('the lab renders one context and keeps every geometry section visible', () 
   assert.match(html, /href="#fingering-geometry"/)
   assert.match(html, /href="#bi-diagonal-harmony"/)
 })
+
+test('CAGED renders selected scale tones inside unfilled dashed windows', () => {
+  const html = renderToStaticMarkup(
+    <CagedVisualizer root={0} scale={scaleTemplateById('lydian')!} />,
+  )
+  assert.match(html, /C Lydian major/)
+  assert.match(html, /♯4/)
+  assert.equal(html.match(/stroke-dasharray="4 4"/g)?.length, 5)
+  assert.equal(html.match(/fill="transparent"/g)?.length, 5)
+  assert.doesNotMatch(html, /fill-opacity/)
+})

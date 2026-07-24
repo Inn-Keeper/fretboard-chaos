@@ -1,24 +1,23 @@
 import {
   DOUBLE_MARKERS,
   FRET_MARKERS,
-  INTERVAL_COLORS,
   NUM_FRETS,
   OPEN_STRINGS,
+  SCALE_DEGREE_COLORS,
   STRING_LABELS,
   SHAPE_COLORS,
   noteName,
-  placeShape,
-  shapeRegion,
-  type Interval,
-  type PlacedNote,
   type ShapeId,
 } from '@/lib/music'
+import { notesForCagedShape, type CagedScaleNote } from '@/lib/caged-scale'
+import { scaleDisplayName, type ScaleTemplate } from '@/lib/scales'
 
-type ColorMode = 'interval' | 'shape'
+type ColorMode = 'degree' | 'shape'
 type LabelMode = 'note' | 'degree'
 
 type FretboardProps = {
   root: number
+  scale: ScaleTemplate
   shapes: ShapeId[]
   colorMode: ColorMode
   labelMode: LabelMode
@@ -39,23 +38,22 @@ const stringY = (s: number) => TOP + (NUM_STRINGS - 1 - s) * STRING_GAP
 const fretWireX = (f: number) => BOARD_LEFT + f * FRET_W
 const noteX = (f: number) => (f === 0 ? OPEN_X : BOARD_LEFT + (f - 0.5) * FRET_W)
 
-const DEGREE_TEXT: Record<Interval, string> = { R: 'R', '3': '3', '5': '5' }
-
 export function Fretboard({
   root,
+  scale,
   shapes,
   colorMode,
   labelMode,
   showOutlines,
 }: FretboardProps) {
-  // Placed notes grouped per shape (for outlines) and flattened (for dots).
+  // Scale notes grouped per CAGED window (for outlines) and flattened (for dots).
   const perShape = shapes.map((id) => ({
     id,
-    notes: placeShape(id, root).filter((n) => n.fret <= NUM_FRETS),
+    notes: notesForCagedShape(id, root, scale),
   }))
 
   // Collapse to one dot per (string, fret); remember which shapes share it.
-  const dotMap = new Map<string, PlacedNote & { shapes: ShapeId[] }>()
+  const dotMap = new Map<string, CagedScaleNote & { shapes: ShapeId[] }>()
   for (const { id, notes } of perShape) {
     for (const n of notes) {
       const key = `${n.string}:${n.fret}`
@@ -69,13 +67,17 @@ export function Fretboard({
   }
   const dots = [...dotMap.values()]
 
-  const colorForDot = (dot: PlacedNote & { shapes: ShapeId[] }) =>
-    colorMode === 'interval'
-      ? INTERVAL_COLORS[dot.interval]
+  const colorForDot = (dot: CagedScaleNote & { shapes: ShapeId[] }) =>
+    colorMode === 'degree'
+      ? SCALE_DEGREE_COLORS[dot.degree]
       : SHAPE_COLORS[dot.shapes[0]]
 
   return (
-    <div className="w-full overflow-x-auto pb-2" role="img" aria-label="Guitar fretboard diagram">
+    <div
+      className="w-full overflow-x-auto pb-2"
+      role="img"
+      aria-label={`Guitar fretboard showing ${noteName(root)} ${scaleDisplayName(scale)} in CAGED scale windows`}
+    >
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         width={WIDTH}
@@ -170,14 +172,13 @@ export function Fretboard({
         {/* Shape outlines */}
         {showOutlines &&
           perShape.map(({ id, notes }) => {
-            const region = shapeRegion(notes)
-            if (!region) return null
-            const x1 = noteX(region.minFret) - 20
-            const x2 = noteX(region.maxFret) + 20
-            const yA = stringY(region.minString)
-            const yB = stringY(region.maxString)
-            const y1 = Math.min(yA, yB) - 20
-            const y2 = Math.max(yA, yB) + 20
+            if (notes.length === 0) return null
+            const minFret = Math.min(...notes.map((note) => note.fret))
+            const maxFret = Math.max(...notes.map((note) => note.fret))
+            const x1 = noteX(minFret) - 20
+            const x2 = noteX(maxFret) + 20
+            const y1 = stringY(5) - 20
+            const y2 = stringY(0) + 20
             return (
               <rect
                 key={`outline-${id}`}
@@ -186,8 +187,7 @@ export function Fretboard({
                 width={x2 - x1}
                 height={y2 - y1}
                 rx={16}
-                fill={colorMode === 'shape' ? SHAPE_COLORS[id] : 'transparent'}
-                fillOpacity={colorMode === 'shape' ? 0.06 : 0}
+                fill="transparent"
                 stroke={SHAPE_COLORS[id]}
                 strokeOpacity={0.5}
                 strokeWidth={1.5}
@@ -201,8 +201,8 @@ export function Fretboard({
           const cx = noteX(dot.fret)
           const cy = stringY(dot.string)
           const color = colorForDot(dot)
-          const isRoot = dot.interval === 'R'
-          const label = labelMode === 'note' ? noteName(dot.pitchClass) : DEGREE_TEXT[dot.interval]
+          const isRoot = dot.degree === 'R'
+          const label = labelMode === 'note' ? noteName(dot.pitchClass) : dot.degree
           return (
             <g key={`dot-${dot.string}-${dot.fret}`}>
               <circle
