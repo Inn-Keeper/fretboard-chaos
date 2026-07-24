@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { BiDiagonalVisualizer } from '@/components/bi-diagonal-visualizer'
 import { CagedVisualizer } from '@/components/caged-visualizer'
 import { FingeringVisualizer } from '@/components/fingering-visualizer'
 import { MusicalContextControls } from '@/components/musical-context-controls'
@@ -78,6 +79,20 @@ export function FretboardLab() {
         />
         <div className="mt-10">
           <FingeringVisualizer root={root} scale={scale} />
+        </div>
+      </section>
+
+      <section
+        id="bi-diagonal-harmony"
+        className="scroll-mt-20 border-t border-border py-14 sm:py-20"
+      >
+        <SectionHeader
+          label="Bi-diagonal Harmony"
+          title="One triad spine. Two directions."
+          description="Anchor one root and see R–3–5 travel toward the nut and toward higher notes, with the selected scale held quietly in context."
+        />
+        <div className="mt-10">
+          <BiDiagonalVisualizer root={root} scale={scale} />
         </div>
       </section>
     </div>

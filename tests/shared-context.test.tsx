@@ -31,6 +31,10 @@ test('the lab renders one context and keeps every geometry section visible', () 
   assert.match(html, /href="#caged-scale-geometry"/)
   assert.match(html, /href="#fingering-geometry"/)
   assert.match(html, /href="#bi-diagonal-harmony"/)
+  assert.match(html, /id="caged-scale-geometry"/)
+  assert.match(html, /id="fingering-geometry"/)
+  assert.match(html, /id="bi-diagonal-harmony"/)
+  assert.match(html, /Bi-diagonal Harmony/)
 })
 
 test('CAGED renders selected scale tones inside unfilled dashed windows', () => {

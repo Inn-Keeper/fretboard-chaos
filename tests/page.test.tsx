@@ -10,4 +10,8 @@ test('the footer credits Dalton Castro and links his profiles and band', () => {
   assert.ok(html.includes('href="https://se.linkedin.com/in/dalton-castro-5a724963"'))
   assert.ok(html.includes('href="https://github.com/Inn-Keeper"'))
   assert.ok(html.includes('href="https://ignitedband.com"'))
+  assert.match(
+    html,
+    /Choose one root and scale, then see it through CAGED windows, playable fingerings, and two R–3–5 directions across the neck/,
+  )
 })
