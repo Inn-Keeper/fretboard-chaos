@@ -14,12 +14,6 @@ export default function Page() {
               Fretboard
             </span>
           </a>
-          <a
-            href="#visualizer"
-            className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
-          >
-            Open visualizer
-          </a>
         </div>
       </header>
 
