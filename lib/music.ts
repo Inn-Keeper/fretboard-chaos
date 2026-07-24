@@ -1,0 +1,185 @@
+// -----------------------------------------------------------------------------
+// Music theory engine for the CAGED fretboard visualizer.
+// Standard tuning, major chords. Everything is derived so the data stays honest.
+// -----------------------------------------------------------------------------
+
+export const NOTE_NAMES = [
+  'C',
+  'C#',
+  'D',
+  'D#',
+  'E',
+  'F',
+  'F#',
+  'G',
+  'G#',
+  'A',
+  'A#',
+  'B',
+] as const
+
+// Open string pitches, low E (6th string) -> high E (1st string).
+// Index 0 = low E (drawn at the top of the board).
+export const OPEN_STRINGS = [4, 9, 2, 7, 11, 4] // E A D G B E
+export const STRING_LABELS = ['E', 'A', 'D', 'G', 'B', 'E']
+
+export const NUM_FRETS = 15
+
+export type Interval = 'R' | '3' | '5'
+export type ShapeId = 'C' | 'A' | 'G' | 'E' | 'D'
+
+export const SHAPE_ORDER: ShapeId[] = ['C', 'A', 'G', 'E', 'D']
+
+// A voicing note in an open-position shape: which string (0=low E) and fret.
+type ShapeNote = { string: number; fret: number }
+
+type ShapeDef = {
+  id: ShapeId
+  // The note the open shape spells (C shape -> C, A shape -> A, ...).
+  openRoot: number
+  notes: ShapeNote[]
+}
+
+// Open-position voicings for each CAGED shape.
+const SHAPES: Record<ShapeId, ShapeDef> = {
+  C: {
+    id: 'C',
+    openRoot: 0, // C
+    notes: [
+      { string: 1, fret: 3 }, // A string -> C (R)
+      { string: 2, fret: 2 }, // D string -> E (3)
+      { string: 3, fret: 0 }, // G string -> G (5)
+      { string: 4, fret: 1 }, // B string -> C (R)
+      { string: 5, fret: 0 }, // e string -> E (3)
+    ],
+  },
+  A: {
+    id: 'A',
+    openRoot: 9, // A
+    notes: [
+      { string: 1, fret: 0 }, // A -> A (R)
+      { string: 2, fret: 2 }, // D -> E (5)
+      { string: 3, fret: 2 }, // G -> A (R)
+      { string: 4, fret: 2 }, // B -> C# (3)
+      { string: 5, fret: 0 }, // e -> E (5)
+    ],
+  },
+  G: {
+    id: 'G',
+    openRoot: 7, // G
+    notes: [
+      { string: 0, fret: 3 }, // E -> G (R)
+      { string: 1, fret: 2 }, // A -> B (3)
+      { string: 2, fret: 0 }, // D -> D (5)
+      { string: 3, fret: 0 }, // G -> G (R)
+      { string: 4, fret: 0 }, // B -> B (3)
+      { string: 5, fret: 3 }, // e -> G (R)
+    ],
+  },
+  E: {
+    id: 'E',
+    openRoot: 4, // E
+    notes: [
+      { string: 0, fret: 0 }, // E -> E (R)
+      { string: 1, fret: 2 }, // A -> B (5)
+      { string: 2, fret: 2 }, // D -> E (R)
+      { string: 3, fret: 1 }, // G -> G# (3)
+      { string: 4, fret: 0 }, // B -> B (5)
+      { string: 5, fret: 0 }, // e -> E (R)
+    ],
+  },
+  D: {
+    id: 'D',
+    openRoot: 2, // D
+    notes: [
+      { string: 2, fret: 0 }, // D -> D (R)
+      { string: 3, fret: 2 }, // G -> A (5)
+      { string: 4, fret: 3 }, // B -> D (R)
+      { string: 5, fret: 2 }, // e -> F# (3)
+    ],
+  },
+}
+
+export function noteName(pitchClass: number): string {
+  return NOTE_NAMES[((pitchClass % 12) + 12) % 12]
+}
+
+export function intervalOf(pitchClass: number, root: number): Interval | null {
+  const semis = (((pitchClass - root) % 12) + 12) % 12
+  if (semis === 0) return 'R'
+  if (semis === 4) return '3'
+  if (semis === 7) return '5'
+  return null
+}
+
+export type PlacedNote = {
+  shape: ShapeId
+  string: number
+  fret: number
+  pitchClass: number
+  interval: Interval
+}
+
+// Position a CAGED shape so it spells the target major chord.
+// Returns the fretted notes for that shape.
+export function placeShape(shapeId: ShapeId, root: number): PlacedNote[] {
+  const shape = SHAPES[shapeId]
+  const delta = (((root - shape.openRoot) % 12) + 12) % 12
+  return shape.notes.map((n) => {
+    const fret = n.fret + delta
+    const pitchClass = (OPEN_STRINGS[n.string] + fret) % 12
+    const interval = intervalOf(pitchClass, root) ?? 'R'
+    return {
+      shape: shapeId,
+      string: n.string,
+      fret,
+      pitchClass,
+      interval,
+    }
+  })
+}
+
+// Bounding region of a shape on the board, used to draw the shape outline.
+export type ShapeRegion = {
+  shape: ShapeId
+  minString: number
+  maxString: number
+  minFret: number
+  maxFret: number
+}
+
+export function shapeRegion(notes: PlacedNote[]): ShapeRegion | null {
+  if (notes.length === 0) return null
+  return {
+    shape: notes[0].shape,
+    minString: Math.min(...notes.map((n) => n.string)),
+    maxString: Math.max(...notes.map((n) => n.string)),
+    minFret: Math.min(...notes.map((n) => n.fret)),
+    maxFret: Math.max(...notes.map((n) => n.fret)),
+  }
+}
+
+// Interval color coding (used for the "By interval" view).
+export const INTERVAL_COLORS: Record<Interval, string> = {
+  R: 'oklch(0.8 0.15 68)', // amber
+  '3': 'oklch(0.74 0.14 162)', // emerald
+  '5': 'oklch(0.72 0.13 240)', // blue
+}
+
+export const INTERVAL_LABELS: Record<Interval, string> = {
+  R: 'Root',
+  '3': 'Major 3rd',
+  '5': 'Perfect 5th',
+}
+
+// Distinct hue per shape (used for the "By shape" view). Purple avoided.
+export const SHAPE_COLORS: Record<ShapeId, string> = {
+  C: 'oklch(0.8 0.15 68)', // amber
+  A: 'oklch(0.72 0.15 40)', // orange
+  G: 'oklch(0.74 0.14 162)', // emerald
+  E: 'oklch(0.74 0.12 200)', // teal
+  D: 'oklch(0.72 0.13 245)', // blue
+}
+
+export const FRET_MARKERS = [3, 5, 7, 9, 15]
+export const DOUBLE_MARKERS = [12]
