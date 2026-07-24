@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { notesForCagedShape } from '../lib/caged-scale'
+import { cagedShapeWindow, notesForCagedShape } from '../lib/caged-scale'
 import { SHAPE_ORDER } from '../lib/music'
-import { scaleTemplateById } from '../lib/scales'
+import { createCustomScaleTemplate, scaleTemplateById } from '../lib/scales'
 
 test('every CAGED window contains only tones from the selected scale', () => {
   const lydian = scaleTemplateById('lydian')!
@@ -38,4 +38,16 @@ test('window bounds come from the positioned chord skeleton and span all strings
   const notes = notesForCagedShape('A', 0, scaleTemplateById('major')!)
   assert.deepEqual([...new Set(notes.map((note) => note.string))], [0, 1, 2, 3, 4, 5])
   assert.ok(notes.every((note) => note.fret >= 3 && note.fret <= 5))
+})
+
+test('sparse formulas do not shrink the chord-skeleton window', () => {
+  const window = cagedShapeWindow('C', 0)
+  const notes = notesForCagedShape(
+    'C',
+    0,
+    createCustomScaleTemplate([0, 1]),
+  )
+
+  assert.deepEqual(window, { minFret: 0, maxFret: 3 })
+  assert.ok(notes.every((note) => note.fret > 0))
 })

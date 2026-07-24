@@ -1,20 +1,28 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { computeBiDiagonal } from '../lib/bi-diagonal'
-import { createCustomScaleTemplate, scaleTemplateById } from '../lib/scales'
+import { ANCHOR_STRINGS, OPEN_STRING_PITCHES } from '../lib/fingering'
+import {
+  SCALE_TEMPLATES,
+  createCustomScaleTemplate,
+  scaleTemplateById,
+} from '../lib/scales'
 
-test('both paths repeat R, third, fifth while moving in opposite fret directions', () => {
+const absolutePitch = (node: { string: number; fret: number }) =>
+  OPEN_STRING_PITCHES[node.string] + node.fret
+
+test('both paths trace R, third, fifth while moving in opposite fret directions', () => {
   const result = computeBiDiagonal(0, 2, scaleTemplateById('major')!)
 
   assert.equal(result.anchor.string, 2)
   assert.equal(result.anchor.degree, 'R')
   assert.deepEqual(
-    result.nut.nodes.slice(0, 4).map((node) => node.degree),
-    ['R', '3', '5', 'R'],
+    result.nut.nodes.slice(0, 3).map((node) => node.degree),
+    ['R', '3', '5'],
   )
   assert.deepEqual(
-    result.body.nodes.slice(0, 4).map((node) => node.degree),
-    ['R', '3', '5', 'R'],
+    result.body.nodes.slice(0, 3).map((node) => node.degree),
+    ['R', '3', '5'],
   )
   assert.ok(
     result.nut.nodes.slice(1).every((node, index) => node.fret < result.nut.nodes[index].fret),
@@ -63,4 +71,39 @@ test('context notes belong to the selected scale but not its triad spine', () =>
   const result = computeBiDiagonal(0, 2, scaleTemplateById('lydian')!)
   assert.ok(result.context.some((note) => note.degree === '♯4'))
   assert.ok(result.context.every((note) => !['R', '3', '5'].includes(note.degree)))
+})
+
+test('every real path step follows its fret direction and body steps rise in pitch', () => {
+  for (const scale of SCALE_TEMPLATES) {
+    for (let root = 0; root < 12; root++) {
+      for (const anchorString of ANCHOR_STRINGS) {
+        const result = computeBiDiagonal(root, anchorString, scale)
+        for (const path of [result.nut, result.body]) {
+          const sign = path.direction === 'nut' ? -1 : 1
+          const realNodes = path.nodes.filter((node) => node.pitchClass !== null)
+          assert.ok(
+            realNodes.slice(1).every(
+              (node, index) =>
+                sign * (node.fret - realNodes[index].fret) > 0 &&
+                (path.direction === 'nut' ||
+                  absolutePitch(node) > absolutePitch(realNodes[index])),
+            ),
+            `${scale.id} root ${root} string ${anchorString} ${path.direction}`,
+          )
+        }
+      }
+    }
+  }
+})
+
+test('Custom formulas ghost only the structural tone they omit', () => {
+  const withoutThird = computeBiDiagonal(0, 2, createCustomScaleTemplate([0, 2, 7]))
+  assert.deepEqual(withoutThird.missing, ['third'])
+  assert.ok(withoutThird.body.nodes.some((node) => node.ghost === 'third'))
+  assert.ok(withoutThird.body.nodes.every((node) => node.ghost !== 'fifth'))
+
+  const withoutFifth = computeBiDiagonal(0, 2, createCustomScaleTemplate([0, 4, 9]))
+  assert.deepEqual(withoutFifth.missing, ['fifth'])
+  assert.ok(withoutFifth.body.nodes.some((node) => node.ghost === 'fifth'))
+  assert.ok(withoutFifth.body.nodes.every((node) => node.ghost !== 'third'))
 })

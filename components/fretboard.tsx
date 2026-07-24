@@ -9,7 +9,11 @@ import {
   noteName,
   type ShapeId,
 } from '@/lib/music'
-import { notesForCagedShape, type CagedScaleNote } from '@/lib/caged-scale'
+import {
+  cagedShapeWindow,
+  notesForCagedShape,
+  type CagedScaleNote,
+} from '@/lib/caged-scale'
 import { scaleDisplayName, type ScaleTemplate } from '@/lib/scales'
 
 type ColorMode = 'degree' | 'shape'
@@ -49,6 +53,7 @@ export function Fretboard({
   // Scale notes grouped per CAGED window (for outlines) and flattened (for dots).
   const perShape = shapes.map((id) => ({
     id,
+    window: cagedShapeWindow(id, root),
     notes: notesForCagedShape(id, root, scale),
   }))
 
@@ -171,17 +176,18 @@ export function Fretboard({
 
         {/* Shape outlines */}
         {showOutlines &&
-          perShape.map(({ id, notes }) => {
-            if (notes.length === 0) return null
-            const minFret = Math.min(...notes.map((note) => note.fret))
-            const maxFret = Math.max(...notes.map((note) => note.fret))
-            const x1 = noteX(minFret) - 20
-            const x2 = noteX(maxFret) + 20
+          perShape.map(({ id, window }) => {
+            if (!window) return null
+            const x1 = noteX(window.minFret) - 20
+            const x2 = noteX(window.maxFret) + 20
             const y1 = stringY(5) - 20
             const y2 = stringY(0) + 20
             return (
               <rect
                 key={`outline-${id}`}
+                data-shape={id}
+                data-min-fret={window.minFret}
+                data-max-fret={window.maxFret}
                 x={x1}
                 y={y1}
                 width={x2 - x1}

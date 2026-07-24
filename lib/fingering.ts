@@ -119,7 +119,7 @@ export function computeFingering(
 
 // Absolute open-string pitches let the NPS line continue upward in pitch when
 // it crosses to the next string.
-const OPEN_STRING_PITCHES = [40, 45, 50, 55, 59, 64]
+export const OPEN_STRING_PITCHES = [40, 45, 50, 55, 59, 64]
 
 function middleFinger(firstFret: number, middleFret: number, lastFret: number): 2 | 3 {
   return middleFret - firstFret <= lastFret - middleFret ? 2 : 3

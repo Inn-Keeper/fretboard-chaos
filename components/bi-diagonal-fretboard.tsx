@@ -32,6 +32,10 @@ export function BiDiagonalFretboard({
   scale: ScaleTemplate
   labelMode: BiDiagonalLabelMode
 }) {
+  const missingDescription =
+    result.missing.length > 0
+      ? ` with ghost placeholders for missing ${result.missing.join(' and ')}`
+      : ''
   const labelFor = (node: (typeof result.nut.nodes)[number]) =>
     node.ghost
       ? node.ghost === 'third'
@@ -74,7 +78,7 @@ export function BiDiagonalFretboard({
       <div
         className="w-full overflow-x-auto pb-2"
         role="img"
-        aria-label={`Guitar fretboard showing ${noteName(result.root)} ${scaleDisplayName(scale)} bi-diagonal harmony`}
+        aria-label={`Guitar fretboard showing ${noteName(result.root)} ${scaleDisplayName(scale)} bi-diagonal harmony${missingDescription}`}
       >
         <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} width={WIDTH} height={HEIGHT}>
           <defs>

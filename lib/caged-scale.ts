@@ -15,22 +15,38 @@ export type CagedScaleNote = {
   degree: ScaleDegree
 }
 
+export type CagedShapeWindow = {
+  minFret: number
+  maxFret: number
+}
+
+export function cagedShapeWindow(
+  shape: ShapeId,
+  root: number,
+): CagedShapeWindow | null {
+  const skeleton = placeShape(shape, root).filter(
+    (note) => note.fret >= 0 && note.fret <= NUM_FRETS,
+  )
+  const region = shapeRegion(skeleton)
+  return region
+    ? {
+        minFret: Math.max(0, region.minFret),
+        maxFret: Math.min(NUM_FRETS, region.maxFret),
+      }
+    : null
+}
+
 export function notesForCagedShape(
   shape: ShapeId,
   root: number,
   scale: ScaleTemplate,
 ): CagedScaleNote[] {
-  const skeleton = placeShape(shape, root).filter((note) => note.fret <= NUM_FRETS)
-  const region = shapeRegion(skeleton)
-  if (!region) return []
+  const window = cagedShapeWindow(shape, root)
+  if (!window) return []
 
   const notes: CagedScaleNote[] = []
   for (let string = 0; string < OPEN_STRINGS.length; string++) {
-    for (
-      let fret = Math.max(0, region.minFret);
-      fret <= Math.min(NUM_FRETS, region.maxFret);
-      fret++
-    ) {
+    for (let fret = window.minFret; fret <= window.maxFret; fret++) {
       const pitchClass = (OPEN_STRINGS[string] + fret) % 12
       const tone = scaleToneOf(pitchClass, root, scale)
       if (tone) notes.push({ shape, string, fret, pitchClass, degree: tone.degree })

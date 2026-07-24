@@ -33,4 +33,5 @@ test('Custom missing structure is visible and never mislabeled as a selected ton
   assert.match(html, /Add a fifth/)
   assert.match(html, />3\?</)
   assert.match(html, />5\?</)
+  assert.match(html, /ghost placeholders for missing third and fifth/)
 })

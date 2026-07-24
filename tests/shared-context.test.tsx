@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { CagedVisualizer } from '../components/caged-visualizer'
 import { FingeringVisualizer } from '../components/fingering-visualizer'
 import { FretboardLab } from '../components/fretboard-lab'
-import { scaleTemplateById } from '../lib/scales'
+import { createCustomScaleTemplate, scaleTemplateById } from '../lib/scales'
 
 test('visualizers display the supplied shared root and scale without duplicate selectors', () => {
   const mixolydian = scaleTemplateById('mixolydian')!
@@ -46,4 +46,14 @@ test('CAGED renders selected scale tones inside unfilled dashed windows', () => 
   assert.equal(html.match(/stroke-dasharray="4 4"/g)?.length, 5)
   assert.equal(html.match(/fill="transparent"/g)?.length, 5)
   assert.doesNotMatch(html, /fill-opacity/)
+})
+
+test('sparse Custom tones preserve the C shape skeleton outline', () => {
+  const html = renderToStaticMarkup(
+    <CagedVisualizer root={0} scale={createCustomScaleTemplate([0, 1])} />,
+  )
+  assert.match(
+    html,
+    /data-shape="C" data-min-fret="0" data-max-fret="3"/,
+  )
 })

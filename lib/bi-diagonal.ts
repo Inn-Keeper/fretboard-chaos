@@ -1,4 +1,4 @@
-import { FINGERING_FRETS } from './fingering'
+import { FINGERING_FRETS, OPEN_STRING_PITCHES } from './fingering'
 import { OPEN_STRINGS } from './music'
 import {
   scaleStructure,
@@ -77,16 +77,19 @@ function nextRealNode(
   used: ReadonlySet<string>,
 ): BiDiagonalNode | null {
   const sign = direction === 'nut' ? -1 : 1
+  const currentPitch = OPEN_STRING_PITCHES[current.string] + current.fret
   return (
     candidates
       .filter(
         (candidate) =>
           sign * (candidate.fret - current.fret) > 0 &&
-          candidate.string !== current.string &&
+          (direction === 'nut' ||
+            OPEN_STRING_PITCHES[candidate.string] + candidate.fret > currentPitch) &&
           !used.has(`${candidate.string}:${candidate.fret}`),
       )
       .sort(
         (a, b) =>
+          Number(a.string === current.string) - Number(b.string === current.string) ||
           Math.abs(a.fret - current.fret) - Math.abs(b.fret - current.fret) ||
           Math.abs(a.string - current.string) - Math.abs(b.string - current.string) ||
           a.string - b.string,
