@@ -5,7 +5,12 @@
 // Runs in parallel to CAGED and reuses the same interval logic.
 // -----------------------------------------------------------------------------
 
-import { NUM_FRETS, OPEN_STRINGS, intervalOf, type Interval } from './music'
+import {
+  NUM_FRETS,
+  OPEN_STRINGS,
+  scaleDegreeOf,
+  type ScaleDegree,
+} from './music'
 
 export type FingerId = 1 | 2 | 3
 
@@ -38,7 +43,7 @@ export type FingerNote = {
   string: number
   fret: number
   pitchClass: number
-  interval: Interval
+  degree: ScaleDegree
   finger: number // 1..4 within the hand position
   isAnchor: boolean
 }
@@ -65,7 +70,7 @@ export function computeFingering(
   let rootFret = (((root - OPEN_STRINGS[anchorString]) % 12) + 12) % 12
   // Guarantee the chosen finger is honest: the window must fit on the board
   // without crossing the nut. Bump up an octave when the root sits too low.
-  if (rootFret < startFinger) rootFret += 12
+  if (rootFret < startFinger - 1) rootFret += 12
 
   const windowStart = rootFret - (startFinger - 1)
   const windowEnd = Math.min(windowStart + 3, NUM_FRETS)
@@ -74,13 +79,13 @@ export function computeFingering(
   for (let s = 0; s < OPEN_STRINGS.length; s++) {
     for (let f = windowStart; f <= windowEnd; f++) {
       const pitchClass = (OPEN_STRINGS[s] + f) % 12
-      const interval = intervalOf(pitchClass, root)
-      if (!interval) continue
+      const degree = scaleDegreeOf(pitchClass, root)
+      if (!degree) continue
       notes.push({
         string: s,
         fret: f,
         pitchClass,
-        interval,
+        degree,
         finger: f - windowStart + 1,
         isAnchor: s === anchorString && f === rootFret,
       })

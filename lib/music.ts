@@ -26,6 +26,7 @@ export const STRING_LABELS = ['E', 'A', 'D', 'G', 'B', 'E']
 export const NUM_FRETS = 15
 
 export type Interval = 'R' | '3' | '5'
+export type ScaleDegree = 'R' | '2' | '3' | '4' | '5' | '6' | '7'
 export type ShapeId = 'C' | 'A' | 'G' | 'E' | 'D'
 
 export const SHAPE_ORDER: ShapeId[] = ['C', 'A', 'G', 'E', 'D']
@@ -112,6 +113,21 @@ export function intervalOf(pitchClass: number, root: number): Interval | null {
   return null
 }
 
+const SCALE_DEGREES: Partial<Record<number, ScaleDegree>> = {
+  0: 'R',
+  2: '2',
+  4: '3',
+  5: '4',
+  7: '5',
+  9: '6',
+  11: '7',
+}
+
+export function scaleDegreeOf(pitchClass: number, root: number): ScaleDegree | null {
+  const semis = (((pitchClass - root) % 12) + 12) % 12
+  return SCALE_DEGREES[semis] ?? null
+}
+
 export type PlacedNote = {
   shape: ShapeId
   string: number
@@ -170,6 +186,28 @@ export const INTERVAL_LABELS: Record<Interval, string> = {
   R: 'Root',
   '3': 'Major 3rd',
   '5': 'Perfect 5th',
+}
+
+const OTHER_SCALE_TONE = 'oklch(0.66 0.02 260)'
+
+export const SCALE_DEGREE_COLORS: Record<ScaleDegree, string> = {
+  R: INTERVAL_COLORS.R,
+  '2': OTHER_SCALE_TONE,
+  '3': INTERVAL_COLORS['3'],
+  '4': OTHER_SCALE_TONE,
+  '5': INTERVAL_COLORS['5'],
+  '6': OTHER_SCALE_TONE,
+  '7': OTHER_SCALE_TONE,
+}
+
+export const SCALE_DEGREE_LABELS: Record<ScaleDegree, string> = {
+  R: 'Root',
+  '2': 'Major 2nd',
+  '3': 'Major 3rd',
+  '4': 'Perfect 4th',
+  '5': 'Perfect 5th',
+  '6': 'Major 6th',
+  '7': 'Major 7th',
 }
 
 // Distinct hue per shape (used for the "By shape" view). Purple avoided.
