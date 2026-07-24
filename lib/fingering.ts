@@ -1,8 +1,6 @@
 // -----------------------------------------------------------------------------
-// Fingering topology: anchor a major triad (R-3-5) on a root note, then let the
-// starting finger (1st, 2nd, 3rd) shift the whole 4-fret hand position. Each
-// finger opens the shape in a different direction, forming a distinct geometry.
-// Runs in parallel to CAGED and reuses the same interval logic.
+// Major-scale fingering geometry. Finger 1 launches a three-notes-per-string
+// pattern; fingers 2 and 3 anchor the root inside a four-fret hand position.
 // -----------------------------------------------------------------------------
 
 import {
@@ -13,6 +11,7 @@ import {
 } from './music'
 
 export type FingerId = 1 | 2 | 3
+export const FINGERING_FRETS = 18
 
 // Which string the root is anchored on (0 = low E). Common bass anchors.
 export const ANCHOR_STRINGS = [0, 1, 2] as const
@@ -52,6 +51,7 @@ export type FingeringResult = {
   root: number
   anchorString: number
   startFinger: FingerId
+  pattern: 'position' | 'three-notes-per-string'
   rootFret: number
   windowStart: number
   windowEnd: number
@@ -67,6 +67,8 @@ export function computeFingering(
   anchorString: number,
   startFinger: FingerId,
 ): FingeringResult {
+  if (startFinger === 1) return computeThreeNotesPerString(root, anchorString)
+
   let rootFret = (((root - OPEN_STRINGS[anchorString]) % 12) + 12) % 12
   // Guarantee the chosen finger is honest: the window must fit on the board
   // without crossing the nut. Bump up an octave when the root sits too low.
@@ -99,11 +101,82 @@ export function computeFingering(
     root,
     anchorString,
     startFinger,
+    pattern: 'position',
     rootFret,
     windowStart,
     windowEnd,
     notes,
     centroidFret,
+  }
+}
+
+// Absolute open-string pitches let the 3NPS line continue upward in pitch when
+// it crosses to the next string.
+const OPEN_STRING_PITCHES = [40, 45, 50, 55, 59, 64]
+
+function middleFinger(firstFret: number, middleFret: number, lastFret: number): 2 | 3 {
+  return middleFret - firstFret <= lastFret - middleFret ? 2 : 3
+}
+
+function nextScalePitch(pitch: number, root: number): number {
+  let next = pitch + 1
+  while (scaleDegreeOf(next % 12, root) === null) next++
+  return next
+}
+
+function computeThreeNotesPerString(root: number, anchorString: number): FingeringResult {
+  let rootFret = (((root - OPEN_STRINGS[anchorString]) % 12) + 12) % 12
+  if (rootFret < 1) rootFret += 12
+
+  const notes: FingerNote[] = []
+  let previousPitch = OPEN_STRING_PITCHES[anchorString] + rootFret
+
+  for (let string = anchorString; string < OPEN_STRINGS.length; string++) {
+    let firstPitch =
+      string === anchorString ? previousPitch : OPEN_STRING_PITCHES[string]
+
+    while (
+      string !== anchorString &&
+      (firstPitch <= previousPitch || scaleDegreeOf(firstPitch % 12, root) === null)
+    ) {
+      firstPitch++
+    }
+
+    const secondPitch = nextScalePitch(firstPitch, root)
+    const thirdPitch = nextScalePitch(secondPitch, root)
+    const pitches = [firstPitch, secondPitch, thirdPitch]
+    const frets = pitches.map((pitch) => pitch - OPEN_STRING_PITCHES[string])
+    const fingers = [
+      1,
+      middleFinger(frets[0], frets[1], frets[2]),
+      4,
+    ] as const
+
+    pitches.forEach((pitch, index) => {
+      notes.push({
+        string,
+        fret: frets[index],
+        pitchClass: pitch % 12,
+        degree: scaleDegreeOf(pitch % 12, root)!,
+        finger: fingers[index],
+        isAnchor: string === anchorString && index === 0,
+      })
+    })
+
+    previousPitch = thirdPitch
+  }
+
+  const frets = notes.map((note) => note.fret)
+  return {
+    root,
+    anchorString,
+    startFinger: 1,
+    pattern: 'three-notes-per-string',
+    rootFret,
+    windowStart: Math.min(...frets),
+    windowEnd: Math.max(...frets),
+    notes,
+    centroidFret: frets.reduce((sum, fret) => sum + fret, 0) / frets.length,
   }
 }
 

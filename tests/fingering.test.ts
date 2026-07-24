@@ -23,3 +23,24 @@ test('fingers 2 and 3 expose all major-scale degrees inside four frets', () => {
     }
   }
 })
+
+test('finger 1 produces three scale notes per string from the anchor upward', () => {
+  for (let root = 0; root < 12; root++) {
+    for (const anchorString of ANCHOR_STRINGS) {
+      const result = computeFingering(root, anchorString, 1)
+      const strings = new Map<number, typeof result.notes>()
+
+      for (const note of result.notes) {
+        strings.set(note.string, [...(strings.get(note.string) ?? []), note])
+      }
+
+      assert.equal(result.pattern, 'three-notes-per-string')
+      assert.deepEqual([...strings.keys()], [0, 1, 2, 3, 4, 5].slice(anchorString))
+      assert.ok([...strings.values()].every((notes) => notes.length === 3))
+      assert.ok([...strings.values()].every((notes) => notes[0].finger === 1))
+      assert.ok([...strings.values()].every((notes) => notes[2].finger === 4))
+      assert.equal(result.notes.find((note) => note.isAnchor)?.finger, 1)
+      assert.ok(result.notes.every((note) => note.fret <= 18))
+    }
+  }
+})
