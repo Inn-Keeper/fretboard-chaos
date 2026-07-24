@@ -61,7 +61,7 @@ export function FingeringVisualizer() {
                 ? `Start on the ${ANCHOR_LABELS[anchorString]}-string root with your index finger, then follow 3 notes per string toward the higher strings.`
                 : `Anchor the ${ANCHOR_LABELS[anchorString]}-string root with your ${FINGER_LABELS[
                     startFinger
-                  ].toLowerCase()} finger and see every scale tone inside the four-fret position.`}
+                  ].toLowerCase()} finger and see every scale tone inside the compact position.`}
           </p>
         </div>
 
@@ -186,7 +186,7 @@ export function FingeringVisualizer() {
           <div>
             <p className="text-sm font-medium text-foreground">Show all starting fingers</p>
             <p className="text-xs text-muted-foreground">
-              Overlay the 3NPS and both four-fret positions.
+              Overlay the 3NPS and both compact positions.
             </p>
           </div>
           <button

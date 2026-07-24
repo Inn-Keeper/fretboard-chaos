@@ -81,7 +81,18 @@ export function FingeringFretboard({ results, labelMode, showAll }: Props) {
   // Per-position hulls (the "geometry figure" for each starting finger).
   const hulls = results.map((r) => {
     const pts: Pt[] = r.notes.map((n) => ({ x: noteX(n.fret), y: stringY(n.string) }))
-    return { finger: r.startFinger, hull: convexHull(pts) }
+    const xs = pts.map((point) => point.x)
+    const ys = pts.map((point) => point.y)
+    return {
+      finger: r.startFinger,
+      hull: convexHull(pts),
+      region: {
+        x: Math.min(...xs) - 20,
+        y: Math.min(...ys) - 20,
+        width: Math.max(...xs) - Math.min(...xs) + 40,
+        height: Math.max(...ys) - Math.min(...ys) + 40,
+      },
+    }
   })
 
   // Single-position extras: direction arrow from the anchored root.
@@ -224,7 +235,7 @@ export function FingeringFretboard({ results, labelMode, showAll }: Props) {
         })}
 
         {/* Geometry figures: one convex hull per drawn position */}
-        {hulls.map(({ finger, hull }) => {
+        {hulls.map(({ finger, hull, region }) => {
           const color = showAll ? FINGER_COLORS[finger] : 'oklch(0.8 0.15 68)'
           const path = hull.map((p) => `${p.x},${p.y}`).join(' ')
           const topLeft = hull.reduce(
@@ -233,14 +244,26 @@ export function FingeringFretboard({ results, labelMode, showAll }: Props) {
           )
           return (
             <g key={`hull-${finger}`}>
-              {hull.length >= 3 ? (
+              {showAll ? (
+                <rect
+                  x={region.x}
+                  y={region.y}
+                  width={region.width}
+                  height={region.height}
+                  rx={16}
+                  fill="transparent"
+                  stroke={color}
+                  strokeOpacity={0.5}
+                  strokeWidth={1.5}
+                  strokeDasharray="4 4"
+                />
+              ) : hull.length >= 3 ? (
                 <polygon
                   points={path}
-                  fill={showAll ? 'transparent' : 'oklch(0.8 0.15 68 / 10%)'}
+                  fill="oklch(0.8 0.15 68 / 10%)"
                   stroke={color}
                   strokeWidth={2}
                   strokeLinejoin="round"
-                  strokeOpacity={showAll ? 0.85 : 1}
                 />
               ) : (
                 <polyline points={path} fill="none" stroke={color} strokeWidth={2} />

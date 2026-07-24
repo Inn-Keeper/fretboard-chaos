@@ -4,7 +4,7 @@ import { ANCHOR_STRINGS, computeFingering, type FingerId } from '../lib/fingerin
 
 const MAJOR_DEGREES = ['R', '2', '3', '4', '5', '6', '7']
 
-test('fingers 2 and 3 expose all major-scale degrees inside four frets', () => {
+test('fingers 2 and 3 expose all major-scale degrees inside compact positions', () => {
   for (let root = 0; root < 12; root++) {
     for (const anchorString of ANCHOR_STRINGS) {
       for (const startFinger of [2, 3] as FingerId[]) {
@@ -18,10 +18,18 @@ test('fingers 2 and 3 expose all major-scale degrees inside four frets', () => {
         )
         assert.ok(result.notes.every((note) => note.fret >= result.windowStart))
         assert.ok(result.notes.every((note) => note.fret <= result.windowEnd))
-        assert.equal(result.windowEnd - result.windowStart, 3)
+        assert.equal(result.windowEnd - result.windowStart, startFinger === 3 ? 4 : 3)
       }
     }
   }
+})
+
+test('finger 3 includes the A-string 2 when C is anchored on low E', () => {
+  const result = computeFingering(0, 0, 3)
+  const second = result.notes.find((note) => note.string === 1 && note.degree === '2')
+
+  assert.equal(second?.fret, 5)
+  assert.equal(result.notes.find((note) => note.isAnchor)?.finger, 3)
 })
 
 test('finger 1 produces three scale notes per string from the anchor upward', () => {

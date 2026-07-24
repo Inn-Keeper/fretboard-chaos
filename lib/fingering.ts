@@ -1,6 +1,6 @@
 // -----------------------------------------------------------------------------
 // Major-scale fingering geometry. Finger 1 launches a three-notes-per-string
-// pattern; fingers 2 and 3 anchor the root inside a four-fret hand position.
+// pattern; fingers 2 and 3 anchor the root inside compact hand positions.
 // -----------------------------------------------------------------------------
 
 import {
@@ -35,7 +35,7 @@ export const FINGER_COLORS: Record<FingerId, string> = {
 export const FINGER_DIRECTION: Record<FingerId, string> = {
   1: 'The index anchors the root and launches three scale notes per string toward the higher strings.',
   2: 'The middle finger anchors the root inside a four-fret scale position balanced around your hand.',
-  3: 'The ring finger anchors the root near the top of a four-fret scale position that reaches back toward the nut.',
+  3: 'The ring finger anchors the root in a five-fret scale position that reaches back toward the nut.',
 }
 
 export type FingerNote = {
@@ -61,7 +61,7 @@ export type FingeringResult = {
 }
 
 // Finger 1 uses 3NPS. Fingers 2 and 3 collect every major-scale tone inside
-// their four-fret hand position.
+// their compact hand position.
 export function computeFingering(
   root: number,
   anchorString: number,
@@ -70,12 +70,12 @@ export function computeFingering(
   if (startFinger === 1) return computeThreeNotesPerString(root, anchorString)
 
   let rootFret = (((root - OPEN_STRINGS[anchorString]) % 12) + 12) % 12
-  // Guarantee the chosen finger is honest: the window must fit on the board
-  // without crossing the nut. Bump up an octave when the root sits too low.
-  if (rootFret < startFinger - 1) rootFret += 12
+  // The ring-finger shape stretches the index three frets behind the root.
+  const reachBack = startFinger === 3 ? 3 : startFinger - 1
+  if (rootFret < reachBack) rootFret += 12
 
-  const windowStart = rootFret - (startFinger - 1)
-  const windowEnd = Math.min(windowStart + 3, NUM_FRETS)
+  const windowStart = rootFret - reachBack
+  const windowEnd = Math.min(rootFret + (4 - startFinger), NUM_FRETS)
 
   const notes: FingerNote[] = []
   for (let s = 0; s < OPEN_STRINGS.length; s++) {
@@ -88,7 +88,7 @@ export function computeFingering(
         fret: f,
         pitchClass,
         degree,
-        finger: f - windowStart + 1,
+        finger: Math.max(1, startFinger + f - rootFret),
         isAnchor: s === anchorString && f === rootFret,
       })
     }

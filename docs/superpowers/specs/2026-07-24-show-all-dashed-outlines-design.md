@@ -8,8 +8,8 @@ using dashed boundaries to distinguish overlapping geometries.
 ## Behavior
 
 - Each starting-finger hull uses the existing finger color.
-- Each Show All hull uses its finger color as a translucent fill at CAGED's
-  `0.06` fill opacity.
+- Show All regions have transparent interiors, matching CAGED's outline-only
+  interval view.
 - Show All uses the same rounded bounding regions as CAGED: `rx="16"`,
   `1.5`-pixel strokes at `0.5` opacity, and the `4 4` dash pattern.
 - A single selected fingering keeps its existing solid outline.
@@ -27,7 +27,7 @@ state, dependencies, or shared abstractions.
 ## Verification
 
 A server-rendered component test must confirm that Show All markup contains
-three rounded regions with the CAGED fill, stroke, opacity, and dash values,
-and no convex polygons. Single-finger markup must retain its polygon without
-the conditional Show All attributes. The full test suite, TypeScript check,
-and production build must continue to pass.
+three transparent rounded regions with the CAGED stroke, opacity, and dash
+values, and no convex polygons. Single-finger markup must retain its polygon
+without the conditional Show All attributes. The full test suite, TypeScript
+check, and production build must continue to pass.

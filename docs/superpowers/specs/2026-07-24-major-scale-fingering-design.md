@@ -33,11 +33,12 @@ Finger 1 automatically shows a three-notes-per-string major-scale pattern.
 
 ### Fingers 2 and 3
 
-Fingers 2 and 3 show every major-scale tone inside the existing four-fret hand
-position.
+Finger 2 shows every major-scale tone inside a four-fret hand position. Finger
+3 uses a five-fret reach so the index can cover notes three frets below the
+anchored root, including the A-string 2 when C is anchored on low E.
 
 - The anchored root remains under the selected starting finger.
-- Notes outside the four-fret position are not shown.
+- Notes outside the compact position are not shown.
 - Finger labels continue to follow the fret-to-finger mapping inside the
   position.
 
@@ -82,7 +83,7 @@ Focused automated checks will cover:
 - finger-1 patterns containing three scale notes per displayed string;
 - finger-1 anchored roots using finger 1;
 - finger-2 and finger-3 roots using their selected fingers;
-- four-fret bounds for fingers 2 and 3;
+- compact-position bounds for fingers 2 and 3;
 - pitch and scale-degree correctness across all 12 roots and all three anchor
   strings.
 

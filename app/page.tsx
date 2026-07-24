@@ -73,7 +73,7 @@ export default function Page() {
           <p className="mt-5 max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground">
             CAGED maps chords to five fixed shapes. This view fills the major scale around one
             anchored root instead. Start with the index for a three-notes-per-string path, or use
-            the middle and ring fingers to reveal two compact four-fret positions.
+            the middle and ring fingers to reveal two compact positions.
           </p>
           <div className="mt-10">
             <FingeringVisualizer />
