@@ -3,14 +3,18 @@
 import {
   DOUBLE_MARKERS,
   FRET_MARKERS,
-  INTERVAL_COLORS,
-  NUM_FRETS,
+  SCALE_DEGREE_COLORS,
   STRING_LABELS,
   noteName,
 } from '@/lib/music'
-import { FINGER_COLORS, type FingeringResult, type FingerNote } from '@/lib/fingering'
+import {
+  FINGER_COLORS,
+  FINGERING_FRETS,
+  type FingeringResult,
+  type FingerNote,
+} from '@/lib/fingering'
 
-type LabelMode = 'finger' | 'note' | 'interval'
+type LabelMode = 'finger' | 'note' | 'degree'
 
 type Props = {
   results: FingeringResult[]
@@ -24,7 +28,7 @@ const FRET_W = 62
 const STRING_GAP = 40
 const TOP = 44
 const NUM_STRINGS = 6
-const WIDTH = BOARD_LEFT + NUM_FRETS * FRET_W + 24
+const WIDTH = BOARD_LEFT + FINGERING_FRETS * FRET_W + 24
 const HEIGHT = TOP + (NUM_STRINGS - 1) * STRING_GAP + 56
 
 const stringY = (s: number) => TOP + (NUM_STRINGS - 1 - s) * STRING_GAP
@@ -33,7 +37,7 @@ const noteX = (f: number) => BOARD_LEFT + (f - 0.5) * FRET_W
 
 type Pt = { x: number; y: number }
 
-// Andrew's monotone-chain convex hull — the outer polygon of the triad tones.
+// Andrew's monotone-chain convex hull — the outer polygon of a scale position.
 function convexHull(points: Pt[]): Pt[] {
   const pts = [...points].sort((a, b) => a.x - b.x || a.y - b.y)
   if (pts.length <= 2) return pts
@@ -99,7 +103,7 @@ export function FingeringFretboard({ results, labelMode, showAll }: Props) {
     <div
       className="w-full overflow-x-auto pb-2"
       role="img"
-      aria-label="Guitar fretboard showing fingering-topology triad shapes"
+      aria-label="Guitar fretboard showing major-scale fingering geometry"
     >
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
@@ -126,7 +130,7 @@ export function FingeringFretboard({ results, labelMode, showAll }: Props) {
         <rect
           x={BOARD_LEFT}
           y={TOP - 18}
-          width={NUM_FRETS * FRET_W}
+          width={FINGERING_FRETS * FRET_W}
           height={(NUM_STRINGS - 1) * STRING_GAP + 36}
           rx={6}
           fill="oklch(0.235 0.012 260)"
@@ -147,7 +151,7 @@ export function FingeringFretboard({ results, labelMode, showAll }: Props) {
         )}
 
         {/* Inlay markers */}
-        {FRET_MARKERS.filter((f) => f <= NUM_FRETS).map((f) => (
+        {FRET_MARKERS.filter((f) => f <= FINGERING_FRETS).map((f) => (
           <circle
             key={`m-${f}`}
             cx={noteX(f)}
@@ -156,7 +160,7 @@ export function FingeringFretboard({ results, labelMode, showAll }: Props) {
             fill="oklch(1 0 0 / 9%)"
           />
         ))}
-        {DOUBLE_MARKERS.filter((f) => f <= NUM_FRETS).map((f) => (
+        {DOUBLE_MARKERS.filter((f) => f <= FINGERING_FRETS).map((f) => (
           <g key={`dm-${f}`}>
             <circle cx={noteX(f)} cy={TOP + STRING_GAP} r={7} fill="oklch(1 0 0 / 12%)" />
             <circle cx={noteX(f)} cy={TOP + STRING_GAP * 3} r={7} fill="oklch(1 0 0 / 12%)" />
@@ -164,7 +168,7 @@ export function FingeringFretboard({ results, labelMode, showAll }: Props) {
         ))}
 
         {/* Fret wires */}
-        {Array.from({ length: NUM_FRETS + 1 }).map((_, f) => (
+        {Array.from({ length: FINGERING_FRETS + 1 }).map((_, f) => (
           <line
             key={`fw-${f}`}
             x1={fretWireX(f)}
@@ -183,7 +187,7 @@ export function FingeringFretboard({ results, labelMode, showAll }: Props) {
             <line
               x1={BOARD_LEFT}
               y1={stringY(s)}
-              x2={fretWireX(NUM_FRETS)}
+              x2={fretWireX(FINGERING_FRETS)}
               y2={stringY(s)}
               stroke="oklch(0.72 0.01 260)"
               strokeWidth={0.8 + s * 0.55}
@@ -202,7 +206,7 @@ export function FingeringFretboard({ results, labelMode, showAll }: Props) {
         ))}
 
         {/* Fret numbers */}
-        {Array.from({ length: NUM_FRETS }).map((_, i) => {
+        {Array.from({ length: FINGERING_FRETS }).map((_, i) => {
           const f = i + 1
           return (
             <text
@@ -275,16 +279,16 @@ export function FingeringFretboard({ results, labelMode, showAll }: Props) {
           />
         )}
 
-        {/* Notes: colored by interval so the harmony is always honest (R / 3 / 5). */}
+        {/* Major-scale notes, with the chord tones R / 3 / 5 emphasized. */}
         {unionNotes.map((n) => {
           const cx = noteX(n.fret)
           const cy = stringY(n.string)
-          const color = INTERVAL_COLORS[n.interval]
+          const color = SCALE_DEGREE_COLORS[n.degree]
           const label =
             labelMode === 'note'
               ? noteName(n.pitchClass)
-              : labelMode === 'interval'
-                ? n.interval
+              : labelMode === 'degree'
+                ? n.degree
                 : String(n.finger)
           return (
             <g key={`n-${n.string}-${n.fret}`}>

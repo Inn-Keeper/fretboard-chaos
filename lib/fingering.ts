@@ -24,18 +24,18 @@ export const FINGER_LABELS: Record<FingerId, string> = {
 }
 
 // Distinct hue per starting-finger position (used for the "show all" overlay).
-// Chosen to sit away from the interval hues (amber/emerald/blue). Purple avoided.
+// Chosen to sit away from the chord-tone hues. Purple avoided.
 export const FINGER_COLORS: Record<FingerId, string> = {
   1: 'oklch(0.72 0.17 25)', // coral
   2: 'oklch(0.76 0.14 128)', // green
   3: 'oklch(0.74 0.12 200)', // cyan
 }
 
-// Plain-language description of how each starting finger moves the shape.
+// Plain-language description of how each starting finger reveals the scale.
 export const FINGER_DIRECTION: Record<FingerId, string> = {
-  1: 'The index finger anchors the root, so the 3rd and 5th climb toward higher frets — the geometry opens up the neck, toward the body.',
-  2: 'The middle finger anchors the root, so the shape balances around it — tones fall on both sides of the hand.',
-  3: 'The ring finger anchors the root, so the shape reaches back toward lower frets — the geometry opens down the neck, toward the nut.',
+  1: 'The index anchors the root and launches three scale notes per string toward the higher strings.',
+  2: 'The middle finger anchors the root inside a four-fret scale position balanced around your hand.',
+  3: 'The ring finger anchors the root near the top of a four-fret scale position that reaches back toward the nut.',
 }
 
 export type FingerNote = {
@@ -60,8 +60,8 @@ export type FingeringResult = {
   centroidFret: number
 }
 
-// Place the root on the anchor string, derive the 4-fret window from the
-// starting finger, then collect every triad tone that falls inside it.
+// Finger 1 uses 3NPS. Fingers 2 and 3 collect every major-scale tone inside
+// their four-fret hand position.
 export function computeFingering(
   root: number,
   anchorString: number,

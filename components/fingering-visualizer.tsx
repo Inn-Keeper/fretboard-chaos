@@ -13,15 +13,15 @@ import {
   type FingerId,
 } from '@/lib/fingering'
 import {
-  INTERVAL_COLORS,
-  INTERVAL_LABELS,
   NOTE_NAMES,
+  SCALE_DEGREE_COLORS,
+  SCALE_DEGREE_LABELS,
   noteName,
-  type Interval,
+  type ScaleDegree,
 } from '@/lib/music'
 import { cn } from '@/lib/utils'
 
-type LabelMode = 'finger' | 'note' | 'interval'
+type LabelMode = 'finger' | 'note' | 'degree'
 
 const FINGERS: FingerId[] = [1, 2, 3]
 
@@ -29,13 +29,13 @@ export function FingeringVisualizer() {
   const [root, setRoot] = useState(9) // A
   const [anchorString, setAnchorString] = useState(0) // low E
   const [startFinger, setStartFinger] = useState<FingerId>(1)
-  const [labelMode, setLabelMode] = useState<LabelMode>('interval')
+  const [labelMode, setLabelMode] = useState<LabelMode>('degree')
   const [showAll, setShowAll] = useState(false)
 
   // "Fingers" labels are ambiguous when several positions overlap, so fall
-  // back to interval labels in the show-all view.
+  // back to scale-degree labels in the show-all view.
   const effectiveLabel: LabelMode =
-    showAll && labelMode === 'finger' ? 'interval' : labelMode
+    showAll && labelMode === 'finger' ? 'degree' : labelMode
 
   const results = showAll
     ? computeAllFingerings(root, anchorString)
@@ -48,7 +48,7 @@ export function FingeringVisualizer() {
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-              Fingering topology
+              Major-scale geometry
             </p>
             <h3 className="mt-1 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
               {noteName(root)} <span className="text-primary">major</span>
@@ -56,10 +56,12 @@ export function FingeringVisualizer() {
           </div>
           <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
             {showAll
-              ? `All three starting-finger positions for the root on the ${ANCHOR_LABELS[anchorString]} string, overlaid so you can see how they tile the neck.`
-              : `Anchor the root on the ${ANCHOR_LABELS[anchorString]} string with your ${FINGER_LABELS[
-                  startFinger
-                ].toLowerCase()} finger and watch the triad geometry shift.`}
+              ? `All three major-scale geometries from the root on the ${ANCHOR_LABELS[anchorString]} string, overlaid across the neck.`
+              : startFinger === 1
+                ? `Start on the ${ANCHOR_LABELS[anchorString]}-string root with your index finger, then follow 3 notes per string toward the higher strings.`
+                : `Anchor the ${ANCHOR_LABELS[anchorString]}-string root with your ${FINGER_LABELS[
+                    startFinger
+                  ].toLowerCase()} finger and see every scale tone inside the four-fret position.`}
           </p>
         </div>
 
@@ -150,7 +152,7 @@ export function FingeringVisualizer() {
             <div className="inline-flex w-full rounded-lg border border-border bg-secondary p-1">
               {(
                 [
-                  { value: 'interval', label: 'Intervals' },
+                  { value: 'degree', label: 'Degrees' },
                   { value: 'note', label: 'Notes' },
                   { value: 'finger', label: 'Fingers' },
                 ] as const
@@ -184,7 +186,7 @@ export function FingeringVisualizer() {
           <div>
             <p className="text-sm font-medium text-foreground">Show all starting fingers</p>
             <p className="text-xs text-muted-foreground">
-              Overlay the index, middle, and ring positions at once.
+              Overlay the 3NPS and both four-fret positions.
             </p>
           </div>
           <button
@@ -211,15 +213,26 @@ export function FingeringVisualizer() {
 
         {/* Legend */}
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-4">
-          {(['R', '3', '5'] as Interval[]).map((iv) => (
-            <div key={iv} className="flex items-center gap-2">
+          {(['R', '3', '5'] as ScaleDegree[]).map((degree) => (
+            <div key={degree} className="flex items-center gap-2">
               <span
                 className="h-3.5 w-3.5 rounded-full"
-                style={{ backgroundColor: INTERVAL_COLORS[iv] }}
+                style={{ backgroundColor: SCALE_DEGREE_COLORS[degree] }}
               />
-              <span className="text-sm text-muted-foreground">{INTERVAL_LABELS[iv]}</span>
+              <span className="text-sm text-muted-foreground">
+                {SCALE_DEGREE_LABELS[degree]}
+              </span>
             </div>
           ))}
+          <div className="flex items-center gap-2">
+            <span
+              className="h-3.5 w-3.5 rounded-full"
+              style={{ backgroundColor: SCALE_DEGREE_COLORS['2'] }}
+            />
+            <span className="text-sm text-muted-foreground">
+              Other scale tones · 2, 4, 6, 7
+            </span>
+          </div>
           {!showAll && (
             <div className="flex items-center gap-2">
               <span className="h-3.5 w-3.5 rounded-full border-2 border-[oklch(0.98_0.01_90)]" />

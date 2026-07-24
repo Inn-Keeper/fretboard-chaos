@@ -74,13 +74,12 @@ export default function Page() {
             A second topology, in parallel to CAGED
           </p>
           <h2 className="max-w-3xl text-balance text-3xl font-semibold leading-tight tracking-tight text-foreground sm:text-4xl">
-            One root, three fingerings, three directions.
+            One root, three fingers, three scale geometries.
           </h2>
           <p className="mt-5 max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground">
-            CAGED maps chords to five fixed shapes. This view starts from a single root note
-            instead: choose which finger anchors it and the same triad geometry slides into a
-            different hand position — opening up the neck, balancing around your hand, or reaching
-            back toward the nut.
+            CAGED maps chords to five fixed shapes. This view fills the major scale around one
+            anchored root instead. Start with the index for a three-notes-per-string path, or use
+            the middle and ring fingers to reveal two compact four-fret positions.
           </p>
           <div className="mt-10">
             <FingeringVisualizer />
@@ -91,7 +90,7 @@ export default function Page() {
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:px-6">
           <p>Fretboard — an interactive way to learn the guitar neck.</p>
-          <p className="font-mono text-xs">Standard tuning · Major chords</p>
+          <p className="font-mono text-xs">Standard tuning · Major chords and scales</p>
         </div>
       </footer>
     </div>

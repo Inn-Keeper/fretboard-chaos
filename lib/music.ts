@@ -219,5 +219,5 @@ export const SHAPE_COLORS: Record<ShapeId, string> = {
   D: 'oklch(0.72 0.13 245)', // blue
 }
 
-export const FRET_MARKERS = [3, 5, 7, 9, 15]
+export const FRET_MARKERS = [3, 5, 7, 9, 15, 17]
 export const DOUBLE_MARKERS = [12]
