@@ -96,7 +96,8 @@ Scale-degree color mode emphasizes:
 
 - root;
 - the selected scale's third quality, `♭3` or `3`;
-- the selected scale's fifth quality, `♭5`, `5`, `♯5`, or `♯5/♭6`.
+- the selected scale's fifth quality, `♯4/♭5`, `♭5`, `5`, `♯5`, or
+  `♯5/♭6`.
 
 All other selected tones use the quiet scale-tone color. Labels support notes
 and scale degrees. Shape selection, Show All/Clear All, outline visibility,
@@ -147,7 +148,9 @@ Each path repeats the selected scale's structural cycle:
 
 `R → third → fifth → R`
 
-The third is `♭3` or `3`; the fifth is `♭5`, `5`, `♯5`, or `♯5/♭6`.
+The third is `♭3` or `3`; the fifth is `♯4/♭5`, `♭5`, `5`, `♯5`, or
+`♯5/♭6`. The combined spelling applies only to the Custom pitch-class choice;
+predefined Lydian `♯4` remains contextual rather than becoming a fifth.
 Path nodes move monotonically in their named fret direction and stop at the
 rendered board boundary. Direction labels and arrowheads make the two
 movements explicit instead of relying on line angle alone.
