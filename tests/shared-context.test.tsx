@@ -4,23 +4,31 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { CagedVisualizer } from '../components/caged-visualizer'
 import { FingeringVisualizer } from '../components/fingering-visualizer'
 import { FretboardLab } from '../components/fretboard-lab'
+import { scaleTemplateById } from '../lib/scales'
 
-test('both visualizers display a supplied root without rendering root selectors', () => {
-  const caged = renderToStaticMarkup(<CagedVisualizer root={2} />)
-  const scales = renderToStaticMarkup(<FingeringVisualizer root={2} />)
+test('visualizers display the supplied shared root and scale without duplicate selectors', () => {
+  const mixolydian = scaleTemplateById('mixolydian')!
+  const caged = renderToStaticMarkup(<CagedVisualizer root={2} scale={mixolydian} />)
+  const fingerings = renderToStaticMarkup(
+    <FingeringVisualizer root={2} scale={mixolydian} />,
+  )
 
-  assert.match(caged, />D <span[^>]*>major</)
-  assert.match(scales, />D <span[^>]*>Major</)
-  assert.doesNotMatch(caged, /Root note/)
-  assert.doesNotMatch(scales, /Root note/)
+  assert.match(caged, />D <span[^>]*>Mixolydian major</)
+  assert.match(fingerings, />D <span[^>]*>Mixolydian major</)
+  assert.doesNotMatch(caged, /Scale family/)
+  assert.doesNotMatch(fingerings, /Scale family/)
 })
 
-test('the fretboard lab renders one shared root and two clearly named areas', () => {
+test('the lab renders one context and keeps every geometry section visible', () => {
   const html = renderToStaticMarkup(<FretboardLab />)
 
   assert.equal(html.match(/Root note/g)?.length, 1)
-  assert.match(html, /Shared by both geometry maps/)
-  assert.match(html, /Chord Geometry — CAGED/)
-  assert.match(html, /Scale Geometry/)
-  assert.match(html, /aria-pressed="true"[^>]*>C</)
+  assert.equal(html.match(/Scale family/g)?.length, 1)
+  assert.equal(html.match(/Variant/g)?.length, 1)
+  assert.match(html, /Shared by every geometry map/)
+  assert.match(html, /CAGED Scale Geometry/)
+  assert.match(html, /Fingering Geometry/)
+  assert.match(html, /href="#caged-scale-geometry"/)
+  assert.match(html, /href="#fingering-geometry"/)
+  assert.match(html, /href="#bi-diagonal-harmony"/)
 })

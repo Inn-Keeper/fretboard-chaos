@@ -22,6 +22,18 @@ test('scale selector exposes families and only the active family variants', () =
   assert.match(minor, />Melodic</)
   assert.doesNotMatch(minor, />Major 7</)
   assert.match(minor, /aria-pressed="true"[^>]*>Minor</)
+
+  const major = renderToStaticMarkup(
+    <ScaleSelector
+      family="major"
+      templateId="mixolydian"
+      onFamilyChange={() => {}}
+      onTemplateChange={() => {}}
+    />,
+  )
+  for (const variant of ['Natural', 'Lydian', 'Mixolydian', 'Harmonic Major']) {
+    assert.match(major, new RegExp(`>${variant}<`))
+  }
 })
 
 test('custom builder locks the root and previews the formula in pitch order', () => {

@@ -10,12 +10,19 @@ import {
   type Interval,
   type ShapeId,
 } from '@/lib/music'
+import { scaleDisplayName, type ScaleTemplate } from '@/lib/scales'
 import { cn } from '@/lib/utils'
 
 type ColorMode = 'interval' | 'shape'
 type LabelMode = 'note' | 'degree'
 
-export function CagedVisualizer({ root }: { root: number }) {
+export function CagedVisualizer({
+  root,
+  scale,
+}: {
+  root: number
+  scale: ScaleTemplate
+}) {
   const [activeShapes, setActiveShapes] = useState<ShapeId[]>([...SHAPE_ORDER])
   const [colorMode, setColorMode] = useState<ColorMode>('interval')
   const [labelMode, setLabelMode] = useState<LabelMode>('note')
@@ -40,7 +47,7 @@ export function CagedVisualizer({ root }: { root: number }) {
               Now viewing
             </p>
             <h2 className="mt-1 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              {noteName(root)} <span className="text-primary">major</span>
+              {noteName(root)} <span className="text-primary">{scaleDisplayName(scale)}</span>
             </h2>
           </div>
           <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">

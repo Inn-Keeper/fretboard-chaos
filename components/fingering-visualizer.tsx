@@ -1,7 +1,5 @@
 import { useState } from 'react'
-import { CustomScaleBuilder } from '@/components/custom-scale-builder'
 import { FingeringFretboard } from '@/components/fingering-fretboard'
-import { ScaleSelector } from '@/components/scale-selector'
 import {
   ANCHOR_LABELS,
   ANCHOR_STRINGS,
@@ -18,15 +16,10 @@ import {
   noteName,
 } from '@/lib/music'
 import {
-  DEFAULT_CUSTOM_SEMITONES,
-  MAJOR_SCALE,
-  createCustomScaleTemplate,
   emphasizedDegrees,
   otherDegrees,
   scaleDisplayName,
-  scaleTemplateById,
-  scaleTemplatesForFamily,
-  type ScaleFamily,
+  type ScaleTemplate,
 } from '@/lib/scales'
 import { cn } from '@/lib/utils'
 
@@ -34,21 +27,17 @@ type LabelMode = 'finger' | 'note' | 'degree'
 
 const FINGERS: FingerId[] = [1, 2, 3]
 
-export function FingeringVisualizer({ root }: { root: number }) {
+export function FingeringVisualizer({
+  root,
+  scale,
+}: {
+  root: number
+  scale: ScaleTemplate
+}) {
   const [anchorString, setAnchorString] = useState(0) // low E
   const [startFinger, setStartFinger] = useState<FingerId>(1)
   const [labelMode, setLabelMode] = useState<LabelMode>('degree')
   const [showAll, setShowAll] = useState(false)
-  const [family, setFamily] = useState<ScaleFamily>('major')
-  const [templateId, setTemplateId] = useState(MAJOR_SCALE.id)
-  const [customSemitones, setCustomSemitones] = useState<number[]>([
-    ...DEFAULT_CUSTOM_SEMITONES,
-  ])
-
-  const scale =
-    family === 'custom'
-      ? createCustomScaleTemplate(customSemitones)
-      : (scaleTemplateById(templateId) ?? MAJOR_SCALE)
   const scaleName = scaleDisplayName(scale)
 
   // "Fingers" labels are ambiguous when several positions overlap, so fall
@@ -59,12 +48,6 @@ export function FingeringVisualizer({ root }: { root: number }) {
   const results = showAll
     ? computeAllFingerings(root, anchorString, scale)
     : [computeFingering(root, anchorString, startFinger, scale)]
-
-  const selectFamily = (nextFamily: ScaleFamily) => {
-    setFamily(nextFamily)
-    const firstTemplate = scaleTemplatesForFamily(nextFamily)[0]
-    if (firstTemplate) setTemplateId(firstTemplate.id)
-  }
 
   return (
     <div id="fingering-tool" className="scroll-mt-20">
@@ -89,20 +72,6 @@ export function FingeringVisualizer({ root }: { root: number }) {
                   ].toLowerCase()} finger and see the ${scaleName} tones inside the compact position.`}
           </p>
         </div>
-
-        <ScaleSelector
-          family={family}
-          templateId={templateId}
-          onFamilyChange={selectFamily}
-          onTemplateChange={setTemplateId}
-        />
-
-        {family === 'custom' && (
-          <CustomScaleBuilder
-            selectedSemitones={customSemitones}
-            onChange={setCustomSemitones}
-          />
-        )}
 
         <div className="mb-6 grid gap-4 sm:grid-cols-3">
           {/* Anchor string */}

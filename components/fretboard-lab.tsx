@@ -1,93 +1,86 @@
 import { useState } from 'react'
 import { CagedVisualizer } from '@/components/caged-visualizer'
 import { FingeringVisualizer } from '@/components/fingering-visualizer'
-import { NOTE_NAMES } from '@/lib/music'
-import { cn } from '@/lib/utils'
+import { MusicalContextControls } from '@/components/musical-context-controls'
+import {
+  DEFAULT_CUSTOM_SEMITONES,
+  MAJOR_SCALE,
+  createCustomScaleTemplate,
+  scaleTemplateById,
+  scaleTemplatesForFamily,
+  type ScaleFamily,
+} from '@/lib/scales'
 
 export function FretboardLab() {
   const [root, setRoot] = useState(0)
+  const [family, setFamily] = useState<ScaleFamily>('major')
+  const [templateId, setTemplateId] = useState(MAJOR_SCALE.id)
+  const [customSemitones, setCustomSemitones] = useState<number[]>([
+    ...DEFAULT_CUSTOM_SEMITONES,
+  ])
+
+  const scale =
+    family === 'custom'
+      ? createCustomScaleTemplate(customSemitones)
+      : (scaleTemplateById(templateId) ?? MAJOR_SCALE)
+
+  const selectFamily = (nextFamily: ScaleFamily) => {
+    setFamily(nextFamily)
+    const firstTemplate = scaleTemplatesForFamily(nextFamily)[0]
+    if (firstTemplate) setTemplateId(firstTemplate.id)
+  }
 
   return (
     <div>
-      <SharedRootSelector root={root} onChange={setRoot} />
+      <MusicalContextControls
+        root={root}
+        family={family}
+        templateId={templateId}
+        customSemitones={customSemitones}
+        onRootChange={setRoot}
+        onFamilyChange={selectFamily}
+        onTemplateChange={setTemplateId}
+        onCustomChange={setCustomSemitones}
+      />
 
-      <section id="visualizer" className="scroll-mt-20 py-14 sm:py-20">
+      <nav aria-label="Geometry views" className="mt-5 flex flex-wrap gap-2">
+        {[
+          ['#caged-scale-geometry', 'CAGED Scale Geometry'],
+          ['#fingering-geometry', 'Fingering Geometry'],
+          ['#bi-diagonal-harmony', 'Bi-diagonal Harmony'],
+        ].map(([href, label]) => (
+          <a
+            key={href}
+            href={href}
+            className="min-h-11 rounded-lg border border-border bg-secondary px-4 py-3 text-sm font-medium text-secondary-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            {label}
+          </a>
+        ))}
+      </nav>
+
+      <section id="caged-scale-geometry" className="scroll-mt-20 py-14 sm:py-20">
         <SectionHeader
-          label="Chord Geometry — CAGED"
+          label="CAGED Scale Geometry"
           title="Five chord windows. One connected neck."
-          description="See one major chord repeat through the five familiar CAGED shapes."
+          description="See one selected scale repeat through the five familiar CAGED shapes."
         />
         <div className="mt-10">
-          <CagedVisualizer root={root} />
+          <CagedVisualizer root={root} scale={scale} />
         </div>
       </section>
 
-      <section id="fingering" className="scroll-mt-20 border-t border-border py-14 sm:py-20">
+      <section id="fingering-geometry" className="scroll-mt-20 border-t border-border py-14 sm:py-20">
         <SectionHeader
-          label="Scale Geometry"
+          label="Fingering Geometry"
           title="One root, three fingers, three scale geometries."
           description="Follow a scale-appropriate notes-per-string path with the index, or use the middle and ring fingers to reveal two compact positions."
         />
         <div className="mt-10">
-          <FingeringVisualizer root={root} />
+          <FingeringVisualizer root={root} scale={scale} />
         </div>
       </section>
     </div>
-  )
-}
-
-export function SharedRootSelector({
-  root,
-  onChange,
-}: {
-  root: number
-  onChange: (root: number) => void
-}) {
-  return (
-    <section
-      aria-labelledby="musical-context-title"
-      className="rounded-2xl border border-border bg-card/70 p-4 shadow-xl sm:p-6"
-    >
-      <div className="grid items-end gap-5 lg:grid-cols-[minmax(220px,0.7fr)_minmax(0,1.3fr)]">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-widest text-primary">
-            Musical context
-          </p>
-          <h2
-            id="musical-context-title"
-            className="mt-1 text-2xl font-semibold tracking-tight text-foreground"
-          >
-            Choose one root.
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Shared by both geometry maps.
-          </p>
-        </div>
-        <fieldset>
-          <legend className="mb-2 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            Root note
-          </legend>
-          <div className="flex flex-wrap gap-1.5">
-            {NOTE_NAMES.map((name, index) => (
-              <button
-                key={name}
-                type="button"
-                onClick={() => onChange(index)}
-                aria-pressed={root === index}
-                className={cn(
-                  'min-h-11 min-w-11 rounded-lg px-3 font-mono text-sm font-medium transition-colors',
-                  root === index
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-secondary text-secondary-foreground hover:bg-accent',
-                )}
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-      </div>
-    </section>
   )
 }
 
