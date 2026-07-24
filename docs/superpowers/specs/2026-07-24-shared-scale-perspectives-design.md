@@ -68,9 +68,12 @@ The existing Major template becomes Natural without changing its formula.
 Minor, Pentatonic, and Custom retain their approved formulas and
 scale-appropriate 2NPS/3NPS behavior.
 
-`♯4` is added to the shared scale-degree type, labels, colors, and Custom
-formula choices. It uses the neutral scale-tone color unless a view applies
-its own contextual emphasis.
+`♯4` is added to the shared scale-degree type, labels, and colors. Predefined
+templates keep exact spellings: Lydian uses `♯4` and half-diminished
+pentatonic uses `♭5`. Because the Custom builder stores pitch classes, its
+single six-semitone choice is labeled `♯4/♭5` rather than exposing two
+duplicate controls. These degrees use the neutral scale-tone color unless a
+view applies its own contextual emphasis.
 
 ## CAGED Scale Geometry
 
@@ -209,7 +212,7 @@ data and degree metadata, not a speculative component framework.
 Automated checks cover:
 
 - exact formulas and 3NPS behavior for all four Major variants;
-- `♯4` lookup, labeling, and Custom selection;
+- `♯4` lookup and labeling plus the Custom `♯4/♭5` pitch-class choice;
 - one shared context updating all three headings and accessible board names;
 - the absence of duplicate family and variant selectors inside views;
 - CAGED windows containing only selected scale tones;
