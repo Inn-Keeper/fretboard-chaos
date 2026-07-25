@@ -34,6 +34,15 @@ test('both paths trace R, third, fifth while moving in opposite fret directions'
   )
 })
 
+test('path selection avoids a cleaner-looking step that would truncate the triad', () => {
+  const result = computeBiDiagonal(4, 0, scaleTemplateById('natural-minor')!)
+
+  assert.deepEqual(
+    result.body.nodes.slice(0, 3).map((node) => node.degree),
+    ['R', '♭3', '5'],
+  )
+})
+
 test('the anchor control supports Low E, A, and D strings', () => {
   const scale = scaleTemplateById('mixolydian')!
   for (const string of [0, 1, 2]) {

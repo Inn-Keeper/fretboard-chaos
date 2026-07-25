@@ -70,31 +70,29 @@ function middleRoot(root: number, anchorString: number): BiDiagonalNode {
   return { string: anchorString, fret, pitchClass: root, degree: 'R', ghost: null }
 }
 
-function nextRealNode(
+function nextRealNodes(
   current: BiDiagonalNode,
   candidates: readonly BiDiagonalNode[],
   direction: BiDiagonalDirection,
   used: ReadonlySet<string>,
-): BiDiagonalNode | null {
+): BiDiagonalNode[] {
   const sign = direction === 'nut' ? -1 : 1
   const currentPitch = OPEN_STRING_PITCHES[current.string] + current.fret
-  return (
-    candidates
-      .filter(
-        (candidate) =>
-          sign * (candidate.fret - current.fret) > 0 &&
-          (direction === 'nut' ||
-            OPEN_STRING_PITCHES[candidate.string] + candidate.fret > currentPitch) &&
-          !used.has(`${candidate.string}:${candidate.fret}`),
-      )
-      .sort(
-        (a, b) =>
-          Number(a.string === current.string) - Number(b.string === current.string) ||
-          Math.abs(a.fret - current.fret) - Math.abs(b.fret - current.fret) ||
-          Math.abs(a.string - current.string) - Math.abs(b.string - current.string) ||
-          a.string - b.string,
-      )[0] ?? null
-  )
+  return candidates
+    .filter(
+      (candidate) =>
+        sign * (candidate.fret - current.fret) > 0 &&
+        (direction === 'nut' ||
+          OPEN_STRING_PITCHES[candidate.string] + candidate.fret > currentPitch) &&
+        !used.has(`${candidate.string}:${candidate.fret}`),
+    )
+    .sort(
+      (a, b) =>
+        Number(a.string === current.string) - Number(b.string === current.string) ||
+        Math.abs(a.fret - current.fret) - Math.abs(b.fret - current.fret) ||
+        Math.abs(a.string - current.string) - Math.abs(b.string - current.string) ||
+        a.string - b.string,
+    )
 }
 
 function ghostNode(
@@ -124,20 +122,47 @@ function computePath(
     structure.fifth ?? 'fifth',
     'R',
   ]
-  const nodes = [anchor]
-  const used = new Set([`${anchor.string}:${anchor.fret}`])
-
+  const positions = new Map<ScaleDegree, BiDiagonalNode[]>()
   for (const target of cycle) {
-    const current = nodes[nodes.length - 1]
-    const next =
-      target === 'third' || target === 'fifth'
-        ? ghostNode(current, direction, target)
-        : nextRealNode(current, positionsForDegree(root, target, scale), direction, used)
-    if (!next) break
-    nodes.push(next)
-    used.add(`${next.string}:${next.fret}`)
+    if (target !== 'third' && target !== 'fifth' && !positions.has(target)) {
+      positions.set(target, positionsForDegree(root, target, scale))
+    }
   }
-  return { direction, nodes }
+
+  const continuePath = (
+    current: BiDiagonalNode,
+    cycleIndex: number,
+    used: ReadonlySet<string>,
+  ): BiDiagonalNode[] => {
+    if (cycleIndex === cycle.length) return []
+    const target = cycle[cycleIndex]
+    const candidates =
+      target === 'third' || target === 'fifth'
+        ? [ghostNode(current, direction, target)].filter(
+            (node): node is BiDiagonalNode =>
+              node !== null && !used.has(`${node.string}:${node.fret}`),
+          )
+        : nextRealNodes(current, positions.get(target) ?? [], direction, used)
+
+    let best: BiDiagonalNode[] = []
+    for (const candidate of candidates) {
+      const nextUsed = new Set(used)
+      nextUsed.add(`${candidate.string}:${candidate.fret}`)
+      const path = [
+        candidate,
+        ...continuePath(candidate, cycleIndex + 1, nextUsed),
+      ]
+      if (path.length > best.length) best = path
+      if (path.length === cycle.length - cycleIndex) return path
+    }
+    return best
+  }
+
+  const used = new Set([`${anchor.string}:${anchor.fret}`])
+  return {
+    direction,
+    nodes: [anchor, ...continuePath(anchor, 0, used)],
+  }
 }
 
 export function computeBiDiagonal(
