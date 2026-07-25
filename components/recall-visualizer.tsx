@@ -7,15 +7,19 @@ import {
   noteName,
 } from '@/lib/music'
 import {
-  emphasizedDegrees,
   scaleDisplayName,
+  scaleStructure,
   scaleToneOf,
   type ScaleDegree,
   type ScaleTemplate,
 } from '@/lib/scales'
 import { cn } from '@/lib/utils'
 
-export type RecallLevel = 'octaves' | 'chord-tones' | 'full-scale'
+export type RecallLevel =
+  | 'octaves'
+  | 'triad-tones'
+  | 'seventh-chord'
+  | 'full-scale'
 type RecallPhase = 'study' | 'recall' | 'reveal'
 
 export type RecallNote = {
@@ -46,7 +50,12 @@ export function computeRecallGeometry(
   const windowStart = rootFret - 2
   const windowEnd = rootFret + 3
   const strings = [anchorString, anchorString + 1, anchorString + 2]
-  const structuralDegrees = new Set(emphasizedDegrees(scale))
+  const structure = scaleStructure(scale)
+  const triadDegrees = new Set<ScaleDegree>(
+    ['R', structure.third, structure.fifth].filter(
+      (degree): degree is ScaleDegree => degree !== null,
+    ),
+  )
   const notes: RecallNote[] = []
 
   for (const string of strings) {
@@ -55,7 +64,14 @@ export function computeRecallGeometry(
       const tone = scaleToneOf(pitchClass, root, scale)
       if (!tone) continue
       if (level === 'octaves' && tone.degree !== 'R') continue
-      if (level === 'chord-tones' && !structuralDegrees.has(tone.degree)) continue
+      if (level === 'triad-tones' && !triadDegrees.has(tone.degree)) continue
+      if (
+        level === 'seventh-chord' &&
+        !triadDegrees.has(tone.degree) &&
+        !tone.degree.endsWith('7')
+      ) {
+        continue
+      }
       notes.push({
         string,
         fret,
@@ -71,7 +87,8 @@ export function computeRecallGeometry(
 
 const LEVELS: { value: RecallLevel; label: string }[] = [
   { value: 'octaves', label: 'Octaves' },
-  { value: 'chord-tones', label: 'Chord tones' },
+  { value: 'triad-tones', label: 'Triad' },
+  { value: 'seventh-chord', label: '7th chord' },
   { value: 'full-scale', label: 'Full scale' },
 ]
 
@@ -91,7 +108,7 @@ export function RecallVisualizer({
   scale: ScaleTemplate
 }) {
   const [anchorString, setAnchorString] = useState(0)
-  const [level, setLevel] = useState<RecallLevel>('chord-tones')
+  const [level, setLevel] = useState<RecallLevel>('triad-tones')
   const [phase, setPhase] = useState<RecallPhase>('study')
   const [correct, setCorrect] = useState<Set<string>>(new Set())
   const [incorrect, setIncorrect] = useState<Set<string>>(new Set())
@@ -100,6 +117,9 @@ export function RecallVisualizer({
     geometry.notes.map((note) => [noteKey(note.string, note.fret), note]),
   )
   const answerCount = geometry.notes.filter((note) => !note.isAnchor).length
+  const levels = scale.tones.some((tone) => tone.degree.endsWith('7'))
+    ? LEVELS
+    : LEVELS.filter((option) => option.value !== 'seventh-chord')
 
   const reset = (nextPhase: RecallPhase = 'study') => {
     setPhase(nextPhase)
@@ -170,7 +190,7 @@ export function RecallVisualizer({
             Difficulty
           </legend>
           <Segmented>
-            {LEVELS.map((option) => (
+            {levels.map((option) => (
               <button
                 key={option.value}
                 type="button"
@@ -287,7 +307,7 @@ function RecallBoard({
 
   return (
     <div
-      className="w-full overflow-x-auto pb-2"
+      className="-mx-4 w-[calc(100%+2rem)] pb-2 sm:mx-0 sm:w-full"
       role="group"
       aria-label={`${noteName(root)} ${scaleDisplayName(scale)} recall figure in ${phase} phase`}
     >
@@ -295,7 +315,7 @@ function RecallBoard({
         viewBox={`0 0 ${width} ${height}`}
         width={width}
         height={height}
-        className="min-w-[500px] max-w-none"
+        className="block h-auto w-full"
       >
         <rect
           x={BOARD_LEFT}

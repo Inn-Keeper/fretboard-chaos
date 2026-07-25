@@ -79,7 +79,7 @@ export function Fretboard({
 
   return (
     <div
-      className="w-full overflow-x-auto pb-2"
+      className="-mx-4 w-[calc(100%+2rem)] pb-2 sm:mx-0 sm:w-full"
       role="img"
       aria-label={`Guitar fretboard showing ${noteName(root)} ${scaleDisplayName(scale)} in CAGED scale windows`}
     >
@@ -87,8 +87,7 @@ export function Fretboard({
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         width={WIDTH}
         height={HEIGHT}
-        className="min-w-[720px] max-w-none"
-        style={{ width: WIDTH }}
+        className="block h-auto w-full"
       >
         {/* Fretboard surface */}
         <rect

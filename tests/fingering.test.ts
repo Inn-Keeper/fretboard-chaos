@@ -3,6 +3,7 @@ import test from 'node:test'
 import {
   ANCHOR_STRINGS,
   OPEN_STRING_PITCHES,
+  computeAllFingerings,
   computeFingering,
   computeOctaveGroups,
   computeOctavePairs,
@@ -15,6 +16,21 @@ import {
 } from '../lib/scales'
 
 const MAJOR_DEGREES = ['R', '2', '3', '4', '5', '6', '7']
+
+test('show-all fingerings share the next playable root octave near the nut', () => {
+  const results = computeAllFingerings(4, 2)
+
+  assert.deepEqual(results.map((result) => result.rootFret), [14, 14, 14])
+  assert.deepEqual(
+    results.map((result) => result.notes.find((note) => note.isAnchor)?.finger),
+    [1, 2, 3],
+  )
+  assert.ok(
+    results.every((result) =>
+      result.notes.every((note) => note.fret >= 1 && note.fret <= 18),
+    ),
+  )
+})
 
 test('octave guides advance one octave across each two-string group', () => {
   assert.deepEqual(computeOctavePairs(0, 8), [

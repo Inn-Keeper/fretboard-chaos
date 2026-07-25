@@ -105,7 +105,7 @@ export function FretboardLab() {
         <SectionHeader
           label="Recall Geometry"
           title="See the shape. Hide it. Rebuild it."
-          description="Study one small constellation, then reconstruct its octave, chord-tone, or complete scale figure from a single anchored root."
+          description="Study one small constellation, then reconstruct its octave, triad, seventh-chord, or complete scale figure from a single anchored root."
         />
         <div className="mt-10">
           <RecallVisualizer

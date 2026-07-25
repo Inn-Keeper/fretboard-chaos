@@ -79,13 +79,18 @@ export function computeFingering(
   anchorString: number,
   startFinger: FingerId,
   scale: ScaleTemplate = MAJOR_SCALE,
+  anchoredRootFret?: number,
 ): FingeringResult {
-  if (startFinger === 1) return computeNotesPerString(root, anchorString, scale)
+  if (startFinger === 1) {
+    return computeNotesPerString(root, anchorString, scale, anchoredRootFret)
+  }
 
-  let rootFret = (((root - OPEN_STRINGS[anchorString]) % 12) + 12) % 12
+  let rootFret =
+    anchoredRootFret ??
+    (((root - OPEN_STRINGS[anchorString]) % 12) + 12) % 12
   // The ring-finger shape stretches the index three frets behind the root.
   const reachBack = startFinger === 3 ? 3 : startFinger - 1
-  if (rootFret < reachBack) rootFret += 12
+  if (anchoredRootFret === undefined && rootFret < reachBack) rootFret += 12
 
   const windowStart = rootFret - reachBack
   const windowEnd = Math.min(rootFret + (4 - startFinger), NUM_FRETS)
@@ -304,9 +309,12 @@ function computeNotesPerString(
   root: number,
   anchorString: number,
   scale: ScaleTemplate,
+  anchoredRootFret?: number,
 ): FingeringResult {
-  let rootFret = (((root - OPEN_STRINGS[anchorString]) % 12) + 12) % 12
-  if (rootFret < 1) rootFret += 12
+  let rootFret =
+    anchoredRootFret ??
+    (((root - OPEN_STRINGS[anchorString]) % 12) + 12) % 12
+  if (anchoredRootFret === undefined && rootFret < 1) rootFret += 12
 
   const notes: FingerNote[] = []
   let previousPitch = OPEN_STRING_PITCHES[anchorString] + rootFret
@@ -393,7 +401,10 @@ export function computeAllFingerings(
   anchorString: number,
   scale: ScaleTemplate = MAJOR_SCALE,
 ): FingeringResult[] {
+  let rootFret = (((root - OPEN_STRINGS[anchorString]) % 12) + 12) % 12
+  if (rootFret < 3) rootFret += 12
+
   return ([1, 2, 3] as FingerId[]).map((f) =>
-    computeFingering(root, anchorString, f, scale),
+    computeFingering(root, anchorString, f, scale, rootFret),
   )
 }

@@ -44,6 +44,8 @@ test('the lab renders one context and keeps every geometry section visible', () 
   assert.match(html, /id="recall-geometry"/)
   assert.match(html, /Bi-diagonal Harmony/)
   assert.match(html, /Recall Geometry/)
+  assert.doesNotMatch(html, /overflow-x-auto|min-w-\[/)
+  assert.equal(html.match(/class="block h-auto w-full"/g)?.length, 4)
 })
 
 test('CAGED renders selected scale tones inside unfilled dashed windows', () => {

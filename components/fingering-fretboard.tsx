@@ -1,9 +1,8 @@
 import {
   DOUBLE_MARKERS,
   FRET_MARKERS,
+  POSITION_COLORS,
   SCALE_DEGREE_COLORS,
-  SHAPE_COLORS,
-  SHAPE_ORDER,
   STRING_LABELS,
   noteName,
 } from '@/lib/music'
@@ -42,7 +41,7 @@ const stringY = (s: number) => TOP + (NUM_STRINGS - 1 - s) * STRING_GAP
 const fretWireX = (f: number) => BOARD_LEFT + f * FRET_W
 const noteX = (f: number) => BOARD_LEFT + (f - 0.5) * FRET_W
 const traditionalColor = (position: number) =>
-  SHAPE_COLORS[SHAPE_ORDER[(position - 1) % SHAPE_ORDER.length]]
+  POSITION_COLORS[(position - 1) % POSITION_COLORS.length]
 
 type Pt = { x: number; y: number }
 
@@ -127,15 +126,12 @@ export function FingeringFretboard({
         ).values(),
       ]
     : displayedNotes
-  const traditionalPositionByKey = new Map<string, number>()
-  for (const position of traditionalPositions) {
-    for (const note of position.notes) {
-      const key = `${note.string}-${note.fret}`
-      if (!traditionalPositionByKey.has(key)) {
-        traditionalPositionByKey.set(key, position.index)
-      }
-    }
-  }
+  const traditionalPositionByDegree = new Map(
+    traditionalPositions.map((position) => [
+      position.anchorDegree,
+      position.index,
+    ]),
+  )
   const activeTraditional = traditionalPositions.reduce<TraditionalPosition | null>(
     (best, position) => {
       if (!best) return position
@@ -232,7 +228,7 @@ export function FingeringFretboard({
 
   return (
     <div
-      className="w-full overflow-x-auto pb-2"
+      className="-mx-4 w-[calc(100%+2rem)] pb-2 sm:mx-0 sm:w-full"
       role="img"
       aria-label={`Guitar fretboard showing ${noteName(results[0].root)} ${scaleLabel} ${octavesOnly ? 'repeated two-string octave groups' : `scale fingering geometry with octave pair guides${activeTraditional ? ` and ${showAllTraditional ? 'all traditional position references' : 'traditional position reference'}` : ''}`}`}
     >
@@ -240,8 +236,7 @@ export function FingeringFretboard({
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         width={WIDTH}
         height={HEIGHT}
-        className="min-w-[720px] max-w-none"
-        style={{ width: WIDTH }}
+        className="block h-auto w-full"
       >
         <defs>
           <marker
@@ -362,6 +357,14 @@ export function FingeringFretboard({
               y: stringY(note.string),
             })),
           )
+          const xs = position.notes.map((note) => noteX(note.fret))
+          const ys = position.notes.map((note) => stringY(note.string))
+          const region = {
+            x: Math.min(...xs) - 20,
+            y: Math.min(...ys) - 20,
+            width: Math.max(...xs) - Math.min(...xs) + 40,
+            height: Math.max(...ys) - Math.min(...ys) + 40,
+          }
           const active = position.index === activeTraditional?.index
           const positionColor = traditionalColor(position.index)
           const topLeft = points.reduce(
@@ -376,26 +379,42 @@ export function FingeringFretboard({
               key={`traditional-${position.index}`}
               data-traditional-position={position.index}
               data-position-color={showAllTraditional ? positionColor : undefined}
-              opacity={active ? 0.72 : showAllTraditional ? 0.35 : 0.2}
+              opacity={active ? 0.72 : showAllTraditional ? 0.5 : 0.2}
             >
-              <polygon
-                points={points.map((point) => `${point.x},${point.y}`).join(' ')}
-                fill="none"
-                stroke={showAllTraditional ? positionColor : 'oklch(0.9 0.01 260)'}
-                strokeWidth={active ? 2 : 1.5}
-                strokeDasharray={active ? '8 5' : '4 6'}
-                strokeLinejoin="round"
-              />
+              {showAllTraditional ? (
+                <rect
+                  data-traditional-window={position.index}
+                  x={region.x}
+                  y={region.y}
+                  width={region.width}
+                  height={region.height}
+                  rx={16}
+                  fill="transparent"
+                  stroke={positionColor}
+                  strokeWidth={active ? 2 : 1.5}
+                  strokeDasharray="4 4"
+                />
+              ) : (
+                <polygon
+                  points={points.map((point) => `${point.x},${point.y}`).join(' ')}
+                  fill="none"
+                  stroke="oklch(0.9 0.01 260)"
+                  strokeWidth={active ? 2 : 1.5}
+                  strokeDasharray={active ? '8 5' : '4 6'}
+                  strokeLinejoin="round"
+                />
+              )}
               <text
-                x={topLeft.x}
-                y={topLeft.y - 10}
-                textAnchor="middle"
+                x={showAllTraditional ? region.x + 8 : topLeft.x}
+                y={showAllTraditional ? region.y - 7 : topLeft.y - 10}
+                textAnchor={showAllTraditional ? 'start' : 'middle'}
                 className="font-mono"
                 fontSize={10}
                 fontWeight={600}
                 fill={showAllTraditional ? positionColor : 'oklch(0.9 0.01 260)'}
               >
-                P{position.index} · {position.notesPerString}NPS
+                P{position.index} · {position.anchorDegree} ·{' '}
+                {position.notesPerString}NPS
               </text>
             </g>
           )
@@ -611,7 +630,7 @@ export function FingeringFretboard({
             !showAllTraditional &&
             !traditionalOverlap &&
             neighboringTraditionalKeys.has(key)
-          const traditionalPosition = traditionalPositionByKey.get(key)
+          const traditionalPosition = traditionalPositionByDegree.get(n.degree)
           const color =
             showAllTraditional && traditionalPosition
               ? traditionalColor(traditionalPosition)
@@ -629,6 +648,9 @@ export function FingeringFretboard({
               data-fingering-finger={n.finger}
               data-position-group={
                 showAllTraditional ? traditionalPosition : undefined
+              }
+              data-position-color={
+                showAllTraditional && traditionalPosition ? color : undefined
               }
               data-traditional-overlap={traditionalOverlap || undefined}
               data-position-exit={positionExit || undefined}

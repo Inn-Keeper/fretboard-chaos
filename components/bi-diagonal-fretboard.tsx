@@ -76,11 +76,16 @@ export function BiDiagonalFretboard({
         </div>
       )}
       <div
-        className="w-full overflow-x-auto pb-2"
+        className="-mx-4 w-[calc(100%+2rem)] pb-2 sm:mx-0 sm:w-full"
         role="img"
         aria-label={`Guitar fretboard showing ${noteName(result.root)} ${scaleDisplayName(scale)} bi-diagonal harmony${missingDescription}`}
       >
-        <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} width={WIDTH} height={HEIGHT}>
+        <svg
+          viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+          width={WIDTH}
+          height={HEIGHT}
+          className="block h-auto w-full"
+        >
           <defs>
             {(['nut', 'body'] as const).map((direction) => (
               <marker

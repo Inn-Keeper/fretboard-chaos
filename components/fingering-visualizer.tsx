@@ -12,10 +12,9 @@ import {
   type FingerId,
 } from '@/lib/fingering'
 import {
+  POSITION_COLORS,
   SCALE_DEGREE_COLORS,
   SCALE_DEGREE_LABELS,
-  SHAPE_COLORS,
-  SHAPE_ORDER,
   noteName,
 } from '@/lib/music'
 import {
@@ -341,15 +340,13 @@ export function FingeringVisualizer({
                   className="h-3.5 w-3.5 rounded-full"
                   style={{
                     backgroundColor:
-                      SHAPE_COLORS[
-                        SHAPE_ORDER[
-                          (position.index - 1) % SHAPE_ORDER.length
-                        ]
+                      POSITION_COLORS[
+                        (position.index - 1) % POSITION_COLORS.length
                       ],
                   }}
                 />
                 <span className="text-sm text-muted-foreground">
-                  Position {position.index}
+                  Position {position.index} · {position.anchorDegree}
                 </span>
               </div>
             ))

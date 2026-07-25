@@ -8,7 +8,7 @@ import {
   computeFingering,
   computeTraditionalPositions,
 } from '../lib/fingering'
-import { SHAPE_COLORS } from '../lib/music'
+import { POSITION_COLORS } from '../lib/music'
 import { scaleTemplateById } from '../lib/scales'
 
 test('the fingering view exposes scale families and the default 3NPS geometry', () => {
@@ -159,11 +159,34 @@ test('traditional references can show every scale position at once', () => {
 
   assert.match(html, /and all traditional position references/)
   assert.equal(html.match(/data-traditional-position=/g)?.length, 7)
+  assert.equal(html.match(/data-traditional-window=/g)?.length, 7)
+  assert.equal(html.match(/stroke-dasharray="4 4"/g)?.length, 7)
   assert.equal(html.match(/data-fingering-note=/g)?.length, expectedNotes)
   assert.ok(expectedNotes > result.notes.length)
-  assert.ok(html.includes(`data-position-color="${SHAPE_COLORS.C}"`))
-  assert.ok(html.includes(`data-position-color="${SHAPE_COLORS.D}"`))
-  assert.match(html, /data-position-group="1"/)
-  assert.match(html, /data-position-group="5"/)
+  assert.equal(new Set(POSITION_COLORS).size, 7)
+  for (const color of POSITION_COLORS) {
+    assert.ok(html.includes(`data-position-color="${color}"`))
+  }
+  POSITION_COLORS.forEach((color, index) => {
+    assert.ok(
+      html.includes(
+        `data-position-group="${index + 1}" data-position-color="${color}"`,
+      ),
+    )
+  })
+  for (const [index, degree] of ['R', '2', '3', '4', '5', '6', '7'].entries()) {
+    const notes =
+      html.match(
+        new RegExp(`<g[^>]*data-fingering-note="${degree}"[^>]*>`, 'g'),
+      ) ?? []
+    assert.ok(notes.length > 0)
+    assert.ok(
+      notes.every((note) =>
+        note.includes(`data-position-group="${index + 1}"`),
+      ),
+    )
+  }
+  assert.match(html, /P1 · R · 3NPS/)
+  assert.match(html, /P7 · 7 · 3NPS/)
   assert.doesNotMatch(html, /data-position-exit="true"/)
 })
