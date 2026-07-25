@@ -1,11 +1,31 @@
+import { useEffect, useState } from 'react'
 import { FretboardLab } from '@/components/fretboard-lab'
+import { ThroughChanges } from '@/components/through-changes'
+import { cn } from '@/lib/utils'
+
+type Page = 'maps' | 'changes'
+
+function pageFromHash(): Page {
+  return typeof window !== 'undefined' &&
+    window.location.hash === '#/through-changes'
+    ? 'changes'
+    : 'maps'
+}
 
 export default function App() {
+  const [page, setPage] = useState<Page>(pageFromHash)
+
+  useEffect(() => {
+    const syncPage = () => setPage(pageFromHash())
+    window.addEventListener('hashchange', syncPage)
+    return () => window.removeEventListener('hashchange', syncPage)
+  }, [])
+
   return (
     <div className="min-h-dvh bg-background">
       <header className="sticky top-0 z-10 border-b border-border bg-background/80 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
-          <a href="#" className="flex items-center gap-2.5">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
+          <a href="#/maps" className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary font-mono text-sm font-bold text-primary-foreground">
               F
             </span>
@@ -13,51 +33,38 @@ export default function App() {
               Fretboard
             </span>
           </a>
+          <nav
+            aria-label="Primary navigation"
+            className="inline-flex rounded-lg border border-border bg-secondary p-1"
+          >
+            {[
+              { page: 'maps' as const, href: '#/maps', label: 'Fretboard maps' },
+              {
+                page: 'changes' as const,
+                href: '#/through-changes',
+                label: 'Through changes',
+              },
+            ].map((item) => (
+              <a
+                key={item.page}
+                href={item.href}
+                aria-current={page === item.page ? 'page' : undefined}
+                className={cn(
+                  'rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                  page === item.page
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-muted-foreground hover:text-foreground',
+                )}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
         </div>
       </header>
 
       <main className="mx-auto max-w-6xl px-4 sm:px-6">
-        {/* Hero */}
-        <section className="py-6 sm:py-8">
-          <h1 className="max-w-3xl text-balance text-2xl font-semibold leading-tight tracking-tight text-foreground sm:text-3xl">
-            Learn the whole fretboard, not just the first few frets.
-          </h1>
-          <p className="mt-2 max-w-3xl text-pretty text-base leading-relaxed text-muted-foreground">
-            Choose one root and scale, then see it through CAGED windows, playable
-            fingerings, two R–3–5 directions, and a compact recall exercise.
-          </p>
-          <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
-            <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-            Fretboard geometry, visualized
-          </p>
-        </section>
-
-        {/* Shared musical context and geometry maps */}
-        <FretboardLab />
-
-        {/* Explainer */}
-        <section className="border-t border-border py-14 sm:py-20">
-          <h2 className="text-balance text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            Why CAGED works
-          </h2>
-          <div className="mt-8 grid gap-8 md:grid-cols-3">
-            <Step
-              n="01"
-              title="Five shapes you already know"
-              body="C, A, G, E and D are open chords every beginner learns. Made movable, each one becomes a barre chord you can slide anywhere."
-            />
-            <Step
-              n="02"
-              title="They interlock"
-              body="Play a chord in order up the neck and the shapes connect end to end — the top of one shape is the bottom of the next, covering all 12 frets."
-            />
-            <Step
-              n="03"
-              title="One chord, five windows"
-              body="Because every shape spells the same chord, you can see the root, third and fifth repeat across the neck and start improvising anywhere."
-            />
-          </div>
-        </section>
+        {page === 'changes' ? <ThroughChanges /> : <FretboardMaps />}
       </main>
 
       <footer className="border-t border-border">
@@ -97,6 +104,51 @@ export default function App() {
         </div>
       </footer>
     </div>
+  )
+}
+
+function FretboardMaps() {
+  return (
+    <>
+      <section className="py-6 sm:py-8">
+        <h1 className="max-w-3xl text-balance text-2xl font-semibold leading-tight tracking-tight text-foreground sm:text-3xl">
+          Learn the whole fretboard, not just the first few frets.
+        </h1>
+        <p className="mt-2 max-w-3xl text-pretty text-base leading-relaxed text-muted-foreground">
+          Choose one root and scale, then see it through CAGED windows, playable
+          fingerings, two R–3–5 directions, and a compact recall exercise.
+        </p>
+        <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
+          <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+          Fretboard geometry, visualized
+        </p>
+      </section>
+
+      <FretboardLab />
+
+      <section className="border-t border-border py-14 sm:py-20">
+        <h2 className="text-balance text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+          Why CAGED works
+        </h2>
+        <div className="mt-8 grid gap-8 md:grid-cols-3">
+          <Step
+            n="01"
+            title="Five shapes you already know"
+            body="C, A, G, E and D are open chords every beginner learns. Made movable, each one becomes a barre chord you can slide anywhere."
+          />
+          <Step
+            n="02"
+            title="They interlock"
+            body="Play a chord in order up the neck and the shapes connect end to end — the top of one shape is the bottom of the next, covering all 12 frets."
+          />
+          <Step
+            n="03"
+            title="One chord, five windows"
+            body="Because every shape spells the same chord, you can see the root, third and fifth repeat across the neck and start improvising anywhere."
+          />
+        </div>
+      </section>
+    </>
   )
 }
 

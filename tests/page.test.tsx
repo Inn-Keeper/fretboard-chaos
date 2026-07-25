@@ -16,6 +16,10 @@ test('the footer credits Dalton Castro and links his profiles and band', () => {
   )
   assert.match(html, /href="#recall-geometry"/)
   assert.match(html, /See the shape\. Hide it\. Rebuild it\./)
+  assert.match(html, /href="#\/maps"/)
+  assert.match(html, /href="#\/through-changes"/)
+  assert.match(html, /Fretboard maps/)
+  assert.match(html, /Through changes/)
   assert.ok(
     html.indexOf('Learn the whole fretboard') <
       html.indexOf('Fretboard geometry, visualized'),

@@ -49,3 +49,42 @@
     @apply bg-background text-foreground;
   }
 }
+
+@keyframes cue-arrival {
+  from {
+    opacity: 0.45;
+    transform: translateY(0.35rem) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes cue-ring {
+  from {
+    opacity: 0.8;
+    transform: scale(0.72);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.cue-arrival {
+  animation: cue-arrival 260ms ease-out both;
+}
+
+.cue-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cue-ring 360ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cue-arrival,
+  .cue-ring {
+    animation: none;
+  }
+}
