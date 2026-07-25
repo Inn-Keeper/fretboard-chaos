@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+# Add a sitemap once the production domain is known.

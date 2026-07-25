@@ -18,6 +18,9 @@ test('the footer credits Dalton Castro and links his profiles and band', () => {
   assert.match(html, /See the shape\. Hide it\. Rebuild it\./)
   assert.match(html, /href="#\/maps"/)
   assert.match(html, /href="#\/through-changes"/)
+  assert.match(html, /src="\/icon\.svg"/)
+  assert.match(html, /href="#main-content"/)
+  assert.match(html, /id="main-content"/)
   assert.match(html, /Fretboard maps/)
   assert.match(html, /Through changes/)
   assert.ok(

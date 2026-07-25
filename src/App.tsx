@@ -23,12 +23,16 @@ export default function App() {
 
   return (
     <div className="min-h-dvh bg-background">
+      <a
+        href="#main-content"
+        className="sr-only fixed left-4 top-4 z-50 rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground focus:not-sr-only"
+      >
+        Skip to main content
+      </a>
       <header className="sticky top-0 z-10 border-b border-border bg-background/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
           <a href="#/maps" className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary font-mono text-sm font-bold text-primary-foreground">
-              F
-            </span>
+            <img src="/icon.svg" alt="" aria-hidden="true" className="h-8 w-8 rounded-lg" />
             <span className="text-base font-semibold tracking-tight text-foreground">
               Fretboard
             </span>
@@ -63,7 +67,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 sm:px-6">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-6xl px-4 sm:px-6 focus:outline-none">
         {page === 'changes' ? <ThroughChanges /> : <FretboardMaps />}
       </main>
 

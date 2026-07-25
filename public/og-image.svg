@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Fretboard — Learn the neck. Make it move.</title>
+  <desc id="desc">A dark guitar fretboard with colored guide notes, CAGED windows, and a guitar on fire icon.</desc>
+  <defs>
+    <linearGradient id="glow" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ffb13b"/><stop offset="1" stop-color="#ff6c2f"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#000" flood-opacity=".35"/></filter>
+  </defs>
+  <rect width="1200" height="630" fill="#17171d"/>
+  <rect x="38" y="38" width="1124" height="554" rx="30" fill="#22222a" stroke="#ffffff" stroke-opacity=".12"/>
+  <text x="92" y="128" fill="#ffb13b" font-family="Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="6">FRETBOARD</text>
+  <text x="92" y="205" fill="#f6f3ef" font-family="Arial, sans-serif" font-size="64" font-weight="700">Learn the neck.</text>
+  <text x="92" y="274" fill="#ffb13b" font-family="Arial, sans-serif" font-size="64" font-weight="700">Make it move.</text>
+  <text x="94" y="324" fill="#bbb9c0" font-family="Arial, sans-serif" font-size="25">CAGED · connected geometry · voice leading · practice in time</text>
+  <g transform="translate(94 392)" filter="url(#shadow)">
+    <rect width="1010" height="138" rx="14" fill="#16161c" stroke="#ffffff" stroke-opacity=".17"/>
+    <g stroke="#7e7d86" stroke-opacity=".7">
+      <path d="M0 20h1010M0 42h1010M0 64h1010M0 86h1010M0 108h1010"/>
+      <path d="M74 0v138M148 0v138M222 0v138M296 0v138M370 0v138M444 0v138M518 0v138M592 0v138M666 0v138M740 0v138M814 0v138M888 0v138M962 0v138"/>
+    </g>
+    <g fill="none" stroke="#ffb13b" stroke-width="3" stroke-dasharray="10 8" opacity=".9">
+      <path d="M45 108 252 64 445 42 650 20"/>
+      <path d="M260 108 445 86 650 64 842 42"/>
+    </g>
+    <g font-family="Arial, sans-serif" font-weight="700" font-size="16" text-anchor="middle">
+      <g fill="#ffb13b"><circle cx="45" cy="108" r="16"/><text x="45" y="114" fill="#201a16">R</text><circle cx="252" cy="64" r="16"/><text x="252" y="70" fill="#201a16">3</text><circle cx="445" cy="42" r="16"/><text x="445" y="48" fill="#201a16">5</text></g>
+      <g fill="#4db5ed"><circle cx="260" cy="108" r="16"/><text x="260" y="114" fill="#11212a">7</text><circle cx="650" cy="64" r="16"/><text x="650" y="70" fill="#11212a">3</text><circle cx="842" cy="42" r="16"/><text x="842" y="48" fill="#11212a">7</text></g>
+    </g>
+  </g>
+  <g transform="translate(1020 88)">
+    <path d="M47 0c-2 15 9 18 3 29 11-5 15-15 11-25 11 7 16 18 12 31-4 10-12 17-26 21-13-4-22-11-25-22-3-13 6-25 16-32-4 11 2 18 9 21-2-9-2-14 0-23Z" fill="#ff6c2f"/>
+    <path d="M49 21c-2 9 7 12 2 20 7-3 10-9 7-16 7 5 10 12 7 20-3 6-8 10-16 13-9-3-14-8-16-15-2-8 5-15 11-20-2 8 1 12 6 15-2-6-2-10-1-17Z" fill="#ffb13b"/>
+    <path d="m51 52 38-38 10 10-38 38" fill="#ffc76b"/><path d="m87 12 14 14-6 6-14-14z" fill="#f7e6bd"/>
+    <path d="m51 55 20 20-28 28c-12 12-27 13-37 3-11-11-8-27 3-38 11-11 26-13 36-4l6-9Z" fill="url(#glow)" stroke="#f7e6bd" stroke-width="4"/>
+    <circle cx="29" cy="86" r="8" fill="#22222a"/>
+  </g>
+</svg>

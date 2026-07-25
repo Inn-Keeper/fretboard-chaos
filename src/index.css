@@ -48,6 +48,11 @@
   body {
     @apply bg-background text-foreground;
   }
+
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
 }
 
 @keyframes cue-arrival {
@@ -83,8 +88,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cue-arrival,
-  .cue-ring {
-    animation: none;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
 }
