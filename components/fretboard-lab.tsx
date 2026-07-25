@@ -3,6 +3,7 @@ import { BiDiagonalVisualizer } from '@/components/bi-diagonal-visualizer'
 import { CagedVisualizer } from '@/components/caged-visualizer'
 import { FingeringVisualizer } from '@/components/fingering-visualizer'
 import { MusicalContextControls } from '@/components/musical-context-controls'
+import { RecallVisualizer } from '@/components/recall-visualizer'
 import {
   DEFAULT_CUSTOM_SEMITONES,
   MAJOR_SCALE,
@@ -49,6 +50,7 @@ export function FretboardLab() {
           ['#caged-scale-geometry', 'CAGED Scale Geometry'],
           ['#fingering-geometry', 'Fingering Geometry'],
           ['#bi-diagonal-harmony', 'Bi-diagonal Harmony'],
+          ['#recall-geometry', 'Recall Geometry'],
         ].map(([href, label]) => (
           <a
             key={href}
@@ -75,7 +77,7 @@ export function FretboardLab() {
         <SectionHeader
           label="Fingering Geometry"
           title="One root, three fingers, three scale geometries."
-          description="Follow a scale-appropriate notes-per-string path with the index, or use the middle and ring fingers to reveal two compact positions."
+          description="Follow a scale-appropriate notes-per-string path with the index, or use the middle and ring fingers to reveal two compact positions with their root-to-root octave pairs outlined."
         />
         <div className="mt-10">
           <FingeringVisualizer root={root} scale={scale} />
@@ -93,6 +95,24 @@ export function FretboardLab() {
         />
         <div className="mt-10">
           <BiDiagonalVisualizer root={root} scale={scale} />
+        </div>
+      </section>
+
+      <section
+        id="recall-geometry"
+        className="scroll-mt-20 border-t border-border py-14 sm:py-20"
+      >
+        <SectionHeader
+          label="Recall Geometry"
+          title="See the shape. Hide it. Rebuild it."
+          description="Study one small constellation, then reconstruct its octave, chord-tone, or complete scale figure from a single anchored root."
+        />
+        <div className="mt-10">
+          <RecallVisualizer
+            key={`${root}-${scale.tones.map((tone) => tone.semitones).join('-')}`}
+            root={root}
+            scale={scale}
+          />
         </div>
       </section>
     </div>

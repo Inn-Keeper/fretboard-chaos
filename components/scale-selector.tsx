@@ -25,9 +25,20 @@ export function ScaleSelector({
   onTemplateChange,
 }: Props) {
   const variants = scaleTemplatesForFamily(family)
+  const groups = [...new Set(variants.map((template) => template.group ?? ''))]
+  const activeGroup =
+    variants.find((template) => template.id === templateId)?.group ?? groups[0] ?? ''
+  const visibleVariants = variants.filter(
+    (template) => (template.group ?? '') === activeGroup,
+  )
 
   return (
-    <div className="mb-5 grid gap-4 sm:grid-cols-2">
+    <div
+      className={cn(
+        'mb-5 grid gap-4',
+        family === 'custom' ? 'sm:max-w-xl' : 'sm:grid-cols-2',
+      )}
+    >
       <Selector label="Scale family">
         {FAMILIES.map(({ id, label }) => (
           <button
@@ -42,20 +53,47 @@ export function ScaleSelector({
         ))}
       </Selector>
 
-      {family !== 'custom' && (
-        <Selector label="Variant">
-          {variants.map((template) => (
+      {family !== 'custom' && groups.length > 1 && (
+        <Selector label="Parent scale">
+          {groups.map((group) => (
             <button
-              key={template.id}
+              key={group}
               type="button"
-              aria-pressed={templateId === template.id}
-              onClick={() => onTemplateChange(template.id)}
-              className={buttonClass(templateId === template.id)}
+              aria-pressed={activeGroup === group}
+              onClick={() =>
+                onTemplateChange(
+                  variants.find((template) => template.group === group)!.id,
+                )
+              }
+              className={cn(
+                'min-h-9 flex-1 rounded-md px-3 text-sm font-medium transition-colors',
+                activeGroup === group
+                  ? 'bg-primary/15 text-primary ring-1 ring-inset ring-primary/40'
+                  : 'text-muted-foreground hover:text-foreground',
+              )}
             >
-              {template.label}
+              {group.replace(/ modes$/, '')}
             </button>
           ))}
         </Selector>
+      )}
+
+      {family !== 'custom' && (
+        <div className={cn(groups.length > 1 && 'sm:col-span-2')}>
+          <Selector label="Scale / mode">
+            {visibleVariants.map((template) => (
+              <button
+                key={template.id}
+                type="button"
+                aria-pressed={templateId === template.id}
+                onClick={() => onTemplateChange(template.id)}
+                className={modeButtonClass(templateId === template.id)}
+              >
+                {template.label}
+              </button>
+            ))}
+          </Selector>
+        </div>
       )}
     </div>
   )
@@ -80,5 +118,14 @@ function buttonClass(active: boolean): string {
     active
       ? 'bg-primary text-primary-foreground'
       : 'text-muted-foreground hover:text-foreground',
+  )
+}
+
+function modeButtonClass(active: boolean): string {
+  return cn(
+    'min-h-9 rounded-md px-4 text-sm font-medium transition-colors',
+    active
+      ? 'bg-primary text-primary-foreground'
+      : 'text-muted-foreground hover:bg-accent hover:text-foreground',
   )
 }

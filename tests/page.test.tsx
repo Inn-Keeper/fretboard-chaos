@@ -12,6 +12,12 @@ test('the footer credits Dalton Castro and links his profiles and band', () => {
   assert.ok(html.includes('href="https://ignitedband.com"'))
   assert.match(
     html,
-    /Choose one root and scale, then see it through CAGED windows, playable fingerings, and two R–3–5 directions across the neck/,
+    /Choose one root and scale, then see it through CAGED windows, playable fingerings, two R–3–5 directions, and a compact recall exercise/,
+  )
+  assert.match(html, /href="#recall-geometry"/)
+  assert.match(html, /See the shape\. Hide it\. Rebuild it\./)
+  assert.ok(
+    html.indexOf('Learn the whole fretboard') <
+      html.indexOf('Fretboard geometry, visualized'),
   )
 })

@@ -18,17 +18,17 @@ export default function App() {
 
       <main className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* Hero */}
-        <section className="py-12 sm:py-16">
-          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
-            <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-            Fretboard geometry, visualized
-          </p>
-          <h1 className="max-w-3xl text-balance text-4xl font-semibold leading-tight tracking-tight text-foreground sm:text-5xl md:text-6xl">
+        <section className="py-6 sm:py-8">
+          <h1 className="max-w-3xl text-balance text-2xl font-semibold leading-tight tracking-tight text-foreground sm:text-3xl">
             Learn the whole fretboard, not just the first few frets.
           </h1>
-          <p className="mt-5 max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground">
+          <p className="mt-2 max-w-3xl text-pretty text-base leading-relaxed text-muted-foreground">
             Choose one root and scale, then see it through CAGED windows, playable
-            fingerings, and two R–3–5 directions across the neck.
+            fingerings, two R–3–5 directions, and a compact recall exercise.
+          </p>
+          <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
+            <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+            Fretboard geometry, visualized
           </p>
         </section>
 

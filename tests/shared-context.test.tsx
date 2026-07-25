@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { CagedVisualizer } from '../components/caged-visualizer'
 import { FingeringVisualizer } from '../components/fingering-visualizer'
 import { FretboardLab } from '../components/fretboard-lab'
+import { RecallVisualizer } from '../components/recall-visualizer'
 import { createCustomScaleTemplate, scaleTemplateById } from '../lib/scales'
 
 test('visualizers display the supplied shared root and scale without duplicate selectors', () => {
@@ -12,11 +13,16 @@ test('visualizers display the supplied shared root and scale without duplicate s
   const fingerings = renderToStaticMarkup(
     <FingeringVisualizer root={2} scale={mixolydian} />,
   )
+  const recall = renderToStaticMarkup(
+    <RecallVisualizer root={2} scale={mixolydian} />,
+  )
 
-  assert.match(caged, />D <span[^>]*>Mixolydian major</)
-  assert.match(fingerings, />D <span[^>]*>Mixolydian major</)
+  assert.match(caged, />D <span[^>]*>Mixolydian</)
+  assert.match(fingerings, />D <span[^>]*>Mixolydian</)
+  assert.match(recall, />D <span[^>]*>Mixolydian</)
   assert.doesNotMatch(caged, /Scale family/)
   assert.doesNotMatch(fingerings, /Scale family/)
+  assert.doesNotMatch(recall, /Scale family/)
 })
 
 test('the lab renders one context and keeps every geometry section visible', () => {
@@ -24,24 +30,27 @@ test('the lab renders one context and keeps every geometry section visible', () 
 
   assert.equal(html.match(/Root note/g)?.length, 1)
   assert.equal(html.match(/Scale family/g)?.length, 1)
-  assert.equal(html.match(/Variant/g)?.length, 1)
+  assert.equal(html.match(/Scale \/ mode/g)?.length, 1)
   assert.match(html, /Shared by every geometry map/)
   assert.match(html, /CAGED Scale Geometry/)
   assert.match(html, /Fingering Geometry/)
   assert.match(html, /href="#caged-scale-geometry"/)
   assert.match(html, /href="#fingering-geometry"/)
   assert.match(html, /href="#bi-diagonal-harmony"/)
+  assert.match(html, /href="#recall-geometry"/)
   assert.match(html, /id="caged-scale-geometry"/)
   assert.match(html, /id="fingering-geometry"/)
   assert.match(html, /id="bi-diagonal-harmony"/)
+  assert.match(html, /id="recall-geometry"/)
   assert.match(html, /Bi-diagonal Harmony/)
+  assert.match(html, /Recall Geometry/)
 })
 
 test('CAGED renders selected scale tones inside unfilled dashed windows', () => {
   const html = renderToStaticMarkup(
     <CagedVisualizer root={0} scale={scaleTemplateById('lydian')!} />,
   )
-  assert.match(html, /C Lydian major/)
+  assert.match(html, /C Lydian/)
   assert.match(html, /♯4/)
   assert.equal(html.match(/stroke-dasharray="4 4"/g)?.length, 5)
   assert.equal(html.match(/fill="transparent"/g)?.length, 5)

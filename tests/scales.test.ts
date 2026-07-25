@@ -17,14 +17,30 @@ const EXPECTED_FORMULAS: Record<string, string[]> = {
   mixolydian: ['R', '2', '3', '4', '5', '6', '♭7'],
   'harmonic-major': ['R', '2', '3', '4', '5', '♭6', '7'],
   'natural-minor': ['R', '2', '♭3', '4', '5', '♭6', '♭7'],
+  dorian: ['R', '2', '♭3', '4', '5', '6', '♭7'],
+  phrygian: ['R', '♭2', '♭3', '4', '5', '♭6', '♭7'],
+  locrian: ['R', '♭2', '♭3', '4', '♭5', '♭6', '♭7'],
   'harmonic-minor': ['R', '2', '♭3', '4', '5', '♭6', '7'],
+  'locrian-natural-6': ['R', '♭2', '♭3', '4', '♭5', '6', '♭7'],
+  'ionian-sharp-5': ['R', '2', '3', '4', '♯5', '6', '7'],
+  'dorian-sharp-4': ['R', '2', '♭3', '♯4', '5', '6', '♭7'],
+  'phrygian-dominant': ['R', '♭2', '3', '4', '5', '♭6', '♭7'],
+  'lydian-sharp-2': ['R', '♯2', '3', '♯4', '5', '6', '7'],
+  'ultra-locrian': ['R', '♭2', '♭3', '♭4', '♭5', '♭6', '♭♭7'],
   'melodic-minor': ['R', '2', '♭3', '4', '5', '6', '7'],
+  'dorian-flat-2': ['R', '♭2', '♭3', '4', '5', '6', '♭7'],
+  'lydian-augmented': ['R', '2', '3', '♯4', '♯5', '6', '7'],
+  'lydian-dominant': ['R', '2', '3', '♯4', '5', '6', '♭7'],
+  'mixolydian-flat-6': ['R', '2', '3', '4', '5', '♭6', '♭7'],
+  'locrian-natural-2': ['R', '2', '♭3', '4', '♭5', '♭6', '♭7'],
+  altered: ['R', '♭2', '♯2', '3', '♭5', '♯5', '♭7'],
   'major-pentatonic': ['R', '2', '3', '5', '6'],
   'major-7-pentatonic': ['R', '2', '3', '5', '7'],
   'minor-7-pentatonic': ['R', '♭3', '4', '5', '♭7'],
   'minor-6-pentatonic': ['R', '♭3', '4', '5', '6'],
   'half-diminished-pentatonic': ['R', '♭2', '♭3', '♭5', '♭7'],
   'augmented-major-7-pentatonic': ['R', '2', '3', '♯5', '7'],
+  'minor-blues': ['R', '♭3', '4', '♭5', '5', '♭7'],
 }
 
 test('the registry contains every approved scale formula and NPS behavior', () => {
@@ -34,7 +50,7 @@ test('the registry contains every approved scale formula and NPS behavior', () =
     const template = scaleTemplateById(id)
     assert.ok(template, `missing ${id}`)
     assert.deepEqual(template.tones.map((tone) => tone.degree), formula)
-    assert.equal(template.notesPerString, formula.length <= 5 ? 2 : 3)
+    assert.equal(template.notesPerString, id === 'minor-blues' || formula.length <= 5 ? 2 : 3)
   }
 })
 
@@ -45,9 +61,59 @@ test('templates can be selected by family', () => {
   )
   assert.deepEqual(
     scaleTemplatesForFamily('minor').map((template) => template.id),
-    ['natural-minor', 'harmonic-minor', 'melodic-minor'],
+    [
+      'natural-minor',
+      'dorian',
+      'phrygian',
+      'locrian',
+      'harmonic-minor',
+      'locrian-natural-6',
+      'ionian-sharp-5',
+      'dorian-sharp-4',
+      'phrygian-dominant',
+      'lydian-sharp-2',
+      'ultra-locrian',
+      'melodic-minor',
+      'dorian-flat-2',
+      'lydian-augmented',
+      'lydian-dominant',
+      'mixolydian-flat-6',
+      'locrian-natural-2',
+      'altered',
+    ],
   )
-  assert.equal(scaleTemplatesForFamily('pentatonic').length, 6)
+  assert.equal(scaleTemplatesForFamily('pentatonic').length, 7)
+  assert.deepEqual(
+    [...new Set(scaleTemplatesForFamily('pentatonic').map((template) => template.group))],
+    ['Major pentatonic modes', 'Minor pentatonic modes'],
+  )
+})
+
+test('harmonic and melodic minor mode formulas are rotations of their parent scale', () => {
+  const systems = [
+    [
+      'harmonic-minor',
+      ['harmonic-minor', 'locrian-natural-6', 'ionian-sharp-5', 'dorian-sharp-4', 'phrygian-dominant', 'lydian-sharp-2', 'ultra-locrian'],
+    ],
+    [
+      'melodic-minor',
+      ['melodic-minor', 'dorian-flat-2', 'lydian-augmented', 'lydian-dominant', 'mixolydian-flat-6', 'locrian-natural-2', 'altered'],
+    ],
+  ] as const
+
+  for (const [parentId, modeIds] of systems) {
+    const parent = scaleTemplateById(parentId)!.tones.map((tone) => tone.semitones)
+    modeIds.forEach((modeId, index) => {
+      const offset = parent[index]
+      const rotated = [...parent.slice(index), ...parent.slice(0, index).map((tone) => tone + 12)]
+        .map((tone) => tone - offset)
+      assert.deepEqual(
+        scaleTemplateById(modeId)!.tones.map((tone) => tone.semitones),
+        rotated,
+        modeId,
+      )
+    })
+  }
 })
 
 test('scale tone lookup returns the template degree relative to any root', () => {
@@ -96,7 +162,10 @@ test('scale structure preserves altered thirds and fifths without inventing tone
   })
 })
 
-test('Major display names do not duplicate the word major', () => {
-  assert.equal(scaleDisplayName(scaleTemplateById('major')!), 'Natural major')
+test('mode display names stand alone while named scales keep their family', () => {
+  assert.equal(scaleDisplayName(scaleTemplateById('major')!), 'Ionian')
+  assert.equal(scaleDisplayName(scaleTemplateById('natural-minor')!), 'Aeolian')
+  assert.equal(scaleDisplayName(scaleTemplateById('dorian')!), 'Dorian')
   assert.equal(scaleDisplayName(scaleTemplateById('harmonic-major')!), 'Harmonic Major')
+  assert.equal(scaleDisplayName(scaleTemplateById('harmonic-minor')!), 'Harmonic minor')
 })

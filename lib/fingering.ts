@@ -65,6 +65,13 @@ export type FingeringResult = {
   centroidFret: number
 }
 
+export type TraditionalPosition = {
+  index: number
+  anchorDegree: ScaleDegree
+  notesPerString: 2 | 3
+  notes: FingerNote[]
+}
+
 // Finger 1 follows the template's NPS count. Fingers 2 and 3 collect each
 // selected scale tone inside their compact hand position.
 export function computeFingering(
@@ -121,6 +128,78 @@ export function computeFingering(
 // it crosses to the next string.
 export const OPEN_STRING_PITCHES = [40, 45, 50, 55, 59, 64]
 
+export type OctavePair = {
+  from: { string: number; fret: number }
+  to: { string: number; fret: number }
+}
+
+export function computeOctavePairs(
+  anchorString: number,
+  rootFret: number,
+): OctavePair[] {
+  const pairs: OctavePair[] = []
+  let string = anchorString
+  let fret = rootFret
+
+  while (string + 2 < OPEN_STRING_PITCHES.length) {
+    const nextString = string + 2
+    const nextFret =
+      fret + 12 - (OPEN_STRING_PITCHES[nextString] - OPEN_STRING_PITCHES[string])
+    if (nextFret > FINGERING_FRETS) break
+    pairs.push({
+      from: { string, fret },
+      to: { string: nextString, fret: nextFret },
+    })
+    string = nextString
+    fret = nextFret
+  }
+
+  return pairs
+}
+
+export type OctaveGroup = {
+  strings: [number, number]
+  notes: FingerNote[]
+}
+
+export function computeOctaveGroups(result: FingeringResult): OctaveGroup[] {
+  const source = result.notes.filter(
+    (note) =>
+      note.string === result.anchorString ||
+      note.string === result.anchorString + 1,
+  )
+  const groups: OctaveGroup[] = []
+
+  for (
+    let groupStart = result.anchorString;
+    groupStart + 1 < OPEN_STRING_PITCHES.length;
+    groupStart += 2
+  ) {
+    const octave = (groupStart - result.anchorString) / 2
+    const notes = source.map((note) => {
+      const string = note.string + octave * 2
+      const pitch =
+        OPEN_STRING_PITCHES[note.string] + note.fret + octave * 12
+      return {
+        ...note,
+        string,
+        fret: pitch - OPEN_STRING_PITCHES[string],
+        isAnchor: octave === 0 && note.isAnchor,
+      }
+    })
+
+    if (
+      notes.every(
+        (note) => note.fret >= 1 && note.fret <= FINGERING_FRETS,
+      )
+    ) {
+      groups.push({ strings: [groupStart, groupStart + 1], notes })
+    }
+  }
+
+  return groups
+}
+
 function middleFinger(firstFret: number, middleFret: number, lastFret: number): 2 | 3 {
   return middleFret - firstFret <= lastFret - middleFret ? 2 : 3
 }
@@ -129,6 +208,71 @@ function nextScalePitch(pitch: number, root: number, scale: ScaleTemplate): numb
   let next = pitch + 1
   while (scaleToneOf(next % 12, root, scale) === null) next++
   return next
+}
+
+export function computeTraditionalPositions(
+  root: number,
+  scale: ScaleTemplate = MAJOR_SCALE,
+): TraditionalPosition[] {
+  // The blues scale keeps the familiar five pentatonic boxes and adds ♭5
+  // as a color tone instead of inventing a sixth box.
+  const guideScale =
+    scale.notesPerString === 2 && scale.tones.length > 5
+      ? { ...scale, tones: scale.tones.filter((tone) => tone.degree !== '♭5') }
+      : scale
+
+  return guideScale.tones.map((anchorTone, index) => {
+    let startFret =
+      (((root + anchorTone.semitones - OPEN_STRINGS[0]) % 12) + 12) % 12
+    if (startFret < 1) startFret += 12
+
+    const notes: FingerNote[] = []
+    let previousPitch = OPEN_STRING_PITCHES[0] + startFret
+
+    for (let string = 0; string < OPEN_STRINGS.length; string++) {
+      let firstPitch =
+        string === 0 ? previousPitch : OPEN_STRING_PITCHES[string]
+      while (
+        string !== 0 &&
+        (firstPitch <= previousPitch ||
+          firstPitch <= OPEN_STRING_PITCHES[string] ||
+          scaleToneOf(firstPitch % 12, root, guideScale) === null)
+      ) {
+        firstPitch++
+      }
+
+      const pitches = [firstPitch]
+      while (pitches.length < guideScale.notesPerString) {
+        pitches.push(nextScalePitch(pitches[pitches.length - 1], root, guideScale))
+      }
+
+      const frets = pitches.map((pitch) => pitch - OPEN_STRING_PITCHES[string])
+      const fingers =
+        guideScale.notesPerString === 2
+          ? ([1, 4] as const)
+          : ([1, middleFinger(frets[0], frets[1], frets[2]), 4] as const)
+
+      pitches.forEach((pitch, pitchIndex) => {
+        const tone = scaleToneOf(pitch % 12, root, guideScale)!
+        notes.push({
+          string,
+          fret: frets[pitchIndex],
+          pitchClass: pitch % 12,
+          degree: tone.degree,
+          finger: fingers[pitchIndex],
+          isAnchor: false,
+        })
+      })
+      previousPitch = pitches[pitches.length - 1]
+    }
+
+    return {
+      index: index + 1,
+      anchorDegree: anchorTone.degree,
+      notesPerString: guideScale.notesPerString,
+      notes,
+    }
+  })
 }
 
 function playablePitches(

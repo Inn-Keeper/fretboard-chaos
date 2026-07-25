@@ -3,9 +3,11 @@ export type ScaleFamily = 'major' | 'minor' | 'pentatonic' | 'custom'
 export type ScaleDegree =
   | 'R'
   | '♭2'
+  | '♯2'
   | '2'
   | '♭3'
   | '3'
+  | '♭4'
   | '4'
   | '♯4'
   | '♯4/♭5'
@@ -15,6 +17,7 @@ export type ScaleDegree =
   | '♭6'
   | '♯5/♭6'
   | '6'
+  | '♭♭7'
   | '♭7'
   | '7'
 
@@ -27,6 +30,7 @@ export type ScaleTemplate = {
   id: string
   family: ScaleFamily
   label: string
+  group?: string
   tones: readonly ScaleTone[]
   notesPerString: 2 | 3
 }
@@ -38,7 +42,8 @@ export const SCALE_TEMPLATES: readonly ScaleTemplate[] = [
   {
     id: 'major',
     family: 'major',
-    label: 'Natural',
+    label: 'Ionian',
+    group: 'Diatonic modes',
     tones: tones([0, 'R'], [2, '2'], [4, '3'], [5, '4'], [7, '5'], [9, '6'], [11, '7']),
     notesPerString: 3,
   },
@@ -46,6 +51,7 @@ export const SCALE_TEMPLATES: readonly ScaleTemplate[] = [
     id: 'lydian',
     family: 'major',
     label: 'Lydian',
+    group: 'Diatonic modes',
     tones: tones([0, 'R'], [2, '2'], [4, '3'], [6, '♯4'], [7, '5'], [9, '6'], [11, '7']),
     notesPerString: 3,
   },
@@ -53,6 +59,7 @@ export const SCALE_TEMPLATES: readonly ScaleTemplate[] = [
     id: 'mixolydian',
     family: 'major',
     label: 'Mixolydian',
+    group: 'Diatonic modes',
     tones: tones([0, 'R'], [2, '2'], [4, '3'], [5, '4'], [7, '5'], [9, '6'], [10, '♭7']),
     notesPerString: 3,
   },
@@ -60,34 +67,159 @@ export const SCALE_TEMPLATES: readonly ScaleTemplate[] = [
     id: 'harmonic-major',
     family: 'major',
     label: 'Harmonic Major',
+    group: 'Major scales',
     tones: tones([0, 'R'], [2, '2'], [4, '3'], [5, '4'], [7, '5'], [8, '♭6'], [11, '7']),
     notesPerString: 3,
   },
   {
     id: 'natural-minor',
     family: 'minor',
-    label: 'Natural',
+    label: 'Aeolian',
+    group: 'Diatonic modes',
     tones: tones([0, 'R'], [2, '2'], [3, '♭3'], [5, '4'], [7, '5'], [8, '♭6'], [10, '♭7']),
+    notesPerString: 3,
+  },
+  {
+    id: 'dorian',
+    family: 'minor',
+    label: 'Dorian',
+    group: 'Diatonic modes',
+    tones: tones([0, 'R'], [2, '2'], [3, '♭3'], [5, '4'], [7, '5'], [9, '6'], [10, '♭7']),
+    notesPerString: 3,
+  },
+  {
+    id: 'phrygian',
+    family: 'minor',
+    label: 'Phrygian',
+    group: 'Diatonic modes',
+    tones: tones([0, 'R'], [1, '♭2'], [3, '♭3'], [5, '4'], [7, '5'], [8, '♭6'], [10, '♭7']),
+    notesPerString: 3,
+  },
+  {
+    id: 'locrian',
+    family: 'minor',
+    label: 'Locrian',
+    group: 'Diatonic modes',
+    tones: tones([0, 'R'], [1, '♭2'], [3, '♭3'], [5, '4'], [6, '♭5'], [8, '♭6'], [10, '♭7']),
     notesPerString: 3,
   },
   {
     id: 'harmonic-minor',
     family: 'minor',
-    label: 'Harmonic',
+    label: 'Harmonic minor',
+    group: 'Harmonic minor modes',
     tones: tones([0, 'R'], [2, '2'], [3, '♭3'], [5, '4'], [7, '5'], [8, '♭6'], [11, '7']),
+    notesPerString: 3,
+  },
+  {
+    id: 'locrian-natural-6',
+    family: 'minor',
+    label: 'Locrian ♮6',
+    group: 'Harmonic minor modes',
+    tones: tones([0, 'R'], [1, '♭2'], [3, '♭3'], [5, '4'], [6, '♭5'], [9, '6'], [10, '♭7']),
+    notesPerString: 3,
+  },
+  {
+    id: 'ionian-sharp-5',
+    family: 'minor',
+    label: 'Ionian ♯5',
+    group: 'Harmonic minor modes',
+    tones: tones([0, 'R'], [2, '2'], [4, '3'], [5, '4'], [8, '♯5'], [9, '6'], [11, '7']),
+    notesPerString: 3,
+  },
+  {
+    id: 'dorian-sharp-4',
+    family: 'minor',
+    label: 'Dorian ♯4',
+    group: 'Harmonic minor modes',
+    tones: tones([0, 'R'], [2, '2'], [3, '♭3'], [6, '♯4'], [7, '5'], [9, '6'], [10, '♭7']),
+    notesPerString: 3,
+  },
+  {
+    id: 'phrygian-dominant',
+    family: 'minor',
+    label: 'Phrygian dominant',
+    group: 'Harmonic minor modes',
+    tones: tones([0, 'R'], [1, '♭2'], [4, '3'], [5, '4'], [7, '5'], [8, '♭6'], [10, '♭7']),
+    notesPerString: 3,
+  },
+  {
+    id: 'lydian-sharp-2',
+    family: 'minor',
+    label: 'Lydian ♯2',
+    group: 'Harmonic minor modes',
+    tones: tones([0, 'R'], [3, '♯2'], [4, '3'], [6, '♯4'], [7, '5'], [9, '6'], [11, '7']),
+    notesPerString: 3,
+  },
+  {
+    id: 'ultra-locrian',
+    family: 'minor',
+    label: 'Ultra Locrian',
+    group: 'Harmonic minor modes',
+    tones: tones([0, 'R'], [1, '♭2'], [3, '♭3'], [4, '♭4'], [6, '♭5'], [8, '♭6'], [9, '♭♭7']),
     notesPerString: 3,
   },
   {
     id: 'melodic-minor',
     family: 'minor',
-    label: 'Melodic',
+    label: 'Melodic minor',
+    group: 'Melodic minor modes',
     tones: tones([0, 'R'], [2, '2'], [3, '♭3'], [5, '4'], [7, '5'], [9, '6'], [11, '7']),
+    notesPerString: 3,
+  },
+  {
+    id: 'dorian-flat-2',
+    family: 'minor',
+    label: 'Dorian ♭2',
+    group: 'Melodic minor modes',
+    tones: tones([0, 'R'], [1, '♭2'], [3, '♭3'], [5, '4'], [7, '5'], [9, '6'], [10, '♭7']),
+    notesPerString: 3,
+  },
+  {
+    id: 'lydian-augmented',
+    family: 'minor',
+    label: 'Lydian augmented',
+    group: 'Melodic minor modes',
+    tones: tones([0, 'R'], [2, '2'], [4, '3'], [6, '♯4'], [8, '♯5'], [9, '6'], [11, '7']),
+    notesPerString: 3,
+  },
+  {
+    id: 'lydian-dominant',
+    family: 'minor',
+    label: 'Lydian dominant',
+    group: 'Melodic minor modes',
+    tones: tones([0, 'R'], [2, '2'], [4, '3'], [6, '♯4'], [7, '5'], [9, '6'], [10, '♭7']),
+    notesPerString: 3,
+  },
+  {
+    id: 'mixolydian-flat-6',
+    family: 'minor',
+    label: 'Mixolydian ♭6',
+    group: 'Melodic minor modes',
+    tones: tones([0, 'R'], [2, '2'], [4, '3'], [5, '4'], [7, '5'], [8, '♭6'], [10, '♭7']),
+    notesPerString: 3,
+  },
+  {
+    id: 'locrian-natural-2',
+    family: 'minor',
+    label: 'Locrian ♮2',
+    group: 'Melodic minor modes',
+    tones: tones([0, 'R'], [2, '2'], [3, '♭3'], [5, '4'], [6, '♭5'], [8, '♭6'], [10, '♭7']),
+    notesPerString: 3,
+  },
+  {
+    id: 'altered',
+    family: 'minor',
+    label: 'Altered',
+    group: 'Melodic minor modes',
+    tones: tones([0, 'R'], [1, '♭2'], [3, '♯2'], [4, '3'], [6, '♭5'], [8, '♯5'], [10, '♭7']),
     notesPerString: 3,
   },
   {
     id: 'major-pentatonic',
     family: 'pentatonic',
     label: 'Major',
+    group: 'Major pentatonic modes',
     tones: tones([0, 'R'], [2, '2'], [4, '3'], [7, '5'], [9, '6']),
     notesPerString: 2,
   },
@@ -95,6 +227,7 @@ export const SCALE_TEMPLATES: readonly ScaleTemplate[] = [
     id: 'major-7-pentatonic',
     family: 'pentatonic',
     label: 'Major 7',
+    group: 'Major pentatonic modes',
     tones: tones([0, 'R'], [2, '2'], [4, '3'], [7, '5'], [11, '7']),
     notesPerString: 2,
   },
@@ -102,6 +235,7 @@ export const SCALE_TEMPLATES: readonly ScaleTemplate[] = [
     id: 'minor-7-pentatonic',
     family: 'pentatonic',
     label: 'Minor 7',
+    group: 'Minor pentatonic modes',
     tones: tones([0, 'R'], [3, '♭3'], [5, '4'], [7, '5'], [10, '♭7']),
     notesPerString: 2,
   },
@@ -109,6 +243,7 @@ export const SCALE_TEMPLATES: readonly ScaleTemplate[] = [
     id: 'minor-6-pentatonic',
     family: 'pentatonic',
     label: 'Minor 6',
+    group: 'Minor pentatonic modes',
     tones: tones([0, 'R'], [3, '♭3'], [5, '4'], [7, '5'], [9, '6']),
     notesPerString: 2,
   },
@@ -116,6 +251,7 @@ export const SCALE_TEMPLATES: readonly ScaleTemplate[] = [
     id: 'half-diminished-pentatonic',
     family: 'pentatonic',
     label: 'Half-diminished',
+    group: 'Minor pentatonic modes',
     tones: tones([0, 'R'], [1, '♭2'], [3, '♭3'], [6, '♭5'], [10, '♭7']),
     notesPerString: 2,
   },
@@ -123,7 +259,16 @@ export const SCALE_TEMPLATES: readonly ScaleTemplate[] = [
     id: 'augmented-major-7-pentatonic',
     family: 'pentatonic',
     label: 'Augmented M7',
+    group: 'Major pentatonic modes',
     tones: tones([0, 'R'], [2, '2'], [4, '3'], [8, '♯5'], [11, '7']),
+    notesPerString: 2,
+  },
+  {
+    id: 'minor-blues',
+    family: 'pentatonic',
+    label: 'Minor blues',
+    group: 'Minor pentatonic modes',
+    tones: tones([0, 'R'], [3, '♭3'], [5, '4'], [6, '♭5'], [7, '5'], [10, '♭7']),
     notesPerString: 2,
   },
 ]
@@ -204,10 +349,7 @@ export function scaleStructure(scale: ScaleTemplate): ScaleStructure {
 }
 
 export function scaleDisplayName(scale: ScaleTemplate): string {
-  if (scale.family === 'major') {
-    return /major$/i.test(scale.label) ? scale.label : `${scale.label} major`
-  }
-  if (scale.family === 'minor') return `${scale.label} minor`
+  if (scale.family === 'major' || scale.family === 'minor') return scale.label
   if (scale.family === 'pentatonic') return `${scale.label} pentatonic`
   return scale.label
 }

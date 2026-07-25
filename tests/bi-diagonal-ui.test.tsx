@@ -9,13 +9,13 @@ test('bi-diagonal renders both named directions and quiet Lydian context', () =>
     <BiDiagonalVisualizer root={0} scale={scaleTemplateById('lydian')!} />,
   )
 
-  assert.match(html, /C Lydian major/)
+  assert.match(html, /C Lydian/)
   assert.match(html, /Toward nut · lower frets/)
   assert.match(html, /Toward body · higher notes/)
   assert.match(html, />♯4</)
   assert.match(html, /marker-end="url\(#nut-arrow\)"/)
   assert.match(html, /marker-end="url\(#body-arrow\)"/)
-  assert.match(html, /Guitar fretboard showing C Lydian major bi-diagonal harmony/)
+  assert.match(html, /Guitar fretboard showing C Lydian bi-diagonal harmony/)
 })
 
 test('bi-diagonal exposes Low E, A, and D root anchors', () => {

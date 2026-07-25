@@ -17,9 +17,15 @@ test('scale selector exposes families and only the active family variants', () =
   for (const family of ['Major', 'Minor', 'Pentatonic', 'Custom']) {
     assert.match(minor, new RegExp(`>${family}<`))
   }
-  assert.match(minor, />Natural</)
-  assert.match(minor, />Harmonic</)
-  assert.match(minor, />Melodic</)
+  for (const mode of ['Aeolian', 'Dorian', 'Phrygian', 'Locrian']) {
+    assert.match(minor, new RegExp(`>${mode}<`))
+  }
+  for (const group of ['Diatonic', 'Harmonic minor', 'Melodic minor']) {
+    assert.match(minor, new RegExp(`>${group}<`))
+  }
+  assert.match(minor, />Parent scale</)
+  assert.doesNotMatch(minor, />Phrygian dominant</)
+  assert.doesNotMatch(minor, />Altered</)
   assert.doesNotMatch(minor, />Major 7</)
   assert.match(minor, /aria-pressed="true"[^>]*>Minor</)
 
@@ -31,9 +37,55 @@ test('scale selector exposes families and only the active family variants', () =
       onTemplateChange={() => {}}
     />,
   )
-  for (const variant of ['Natural', 'Lydian', 'Mixolydian', 'Harmonic Major']) {
+  for (const variant of ['Ionian', 'Lydian', 'Mixolydian']) {
     assert.match(major, new RegExp(`>${variant}<`))
   }
+  assert.doesNotMatch(major, />Harmonic Major</)
+  assert.match(major, />Scale \/ mode</)
+
+  const harmonicMinor = renderToStaticMarkup(
+    <ScaleSelector
+      family="minor"
+      templateId="phrygian-dominant"
+      onFamilyChange={() => {}}
+      onTemplateChange={() => {}}
+    />,
+  )
+  for (const mode of ['Harmonic minor', 'Phrygian dominant', 'Lydian ♯2']) {
+    assert.match(harmonicMinor, new RegExp(`>${mode}<`))
+  }
+  assert.doesNotMatch(harmonicMinor, />Aeolian</)
+  assert.doesNotMatch(harmonicMinor, />Altered</)
+
+  const pentatonic = renderToStaticMarkup(
+    <ScaleSelector
+      family="pentatonic"
+      templateId="minor-blues"
+      onFamilyChange={() => {}}
+      onTemplateChange={() => {}}
+    />,
+  )
+  assert.match(pentatonic, />Major pentatonic</)
+  assert.match(pentatonic, />Minor pentatonic</)
+  assert.match(pentatonic, /aria-pressed="true"[^>]*>Minor blues</)
+  for (const variant of ['Minor 7', 'Minor 6', 'Half-diminished']) {
+    assert.match(pentatonic, new RegExp(`>${variant}<`))
+  }
+  assert.doesNotMatch(pentatonic, />Major 7</)
+  assert.doesNotMatch(pentatonic, />Augmented M7</)
+
+  const majorPentatonic = renderToStaticMarkup(
+    <ScaleSelector
+      family="pentatonic"
+      templateId="augmented-major-7-pentatonic"
+      onFamilyChange={() => {}}
+      onTemplateChange={() => {}}
+    />,
+  )
+  for (const variant of ['Major', 'Major 7', 'Augmented M7']) {
+    assert.match(majorPentatonic, new RegExp(`>${variant}<`))
+  }
+  assert.doesNotMatch(majorPentatonic, />Minor blues</)
 })
 
 test('custom builder locks the root and previews the formula in pitch order', () => {

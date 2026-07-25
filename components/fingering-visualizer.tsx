@@ -8,11 +8,14 @@ import {
   FINGER_LABELS,
   computeAllFingerings,
   computeFingering,
+  computeTraditionalPositions,
   type FingerId,
 } from '@/lib/fingering'
 import {
   SCALE_DEGREE_COLORS,
   SCALE_DEGREE_LABELS,
+  SHAPE_COLORS,
+  SHAPE_ORDER,
   noteName,
 } from '@/lib/music'
 import {
@@ -38,16 +41,28 @@ export function FingeringVisualizer({
   const [startFinger, setStartFinger] = useState<FingerId>(1)
   const [labelMode, setLabelMode] = useState<LabelMode>('degree')
   const [showAll, setShowAll] = useState(false)
+  const [octavesOnly, setOctavesOnly] = useState(false)
+  const [showTraditional, setShowTraditional] = useState(false)
+  const [showAllTraditional, setShowAllTraditional] = useState(false)
   const scaleName = scaleDisplayName(scale)
+  const traditionalEnabled =
+    showTraditional && scale.family !== 'custom'
+  const allTraditionalEnabled =
+    traditionalEnabled && showAllTraditional
+  const traditionalPositions = traditionalEnabled
+    ? computeTraditionalPositions(root, scale)
+    : []
 
   // "Fingers" labels are ambiguous when several positions overlap, so fall
   // back to scale-degree labels in the show-all view.
   const effectiveLabel: LabelMode =
     showAll && labelMode === 'finger' ? 'degree' : labelMode
 
-  const results = showAll
-    ? computeAllFingerings(root, anchorString, scale)
-    : [computeFingering(root, anchorString, startFinger, scale)]
+  const results = octavesOnly
+    ? [computeFingering(root, anchorString, startFinger, scale)]
+    : showAll
+      ? computeAllFingerings(root, anchorString, scale)
+      : [computeFingering(root, anchorString, startFinger, scale)]
 
   return (
     <div id="fingering-tool" className="scroll-mt-20">
@@ -63,7 +78,13 @@ export function FingeringVisualizer({
             </h3>
           </div>
           <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
-            {showAll
+            {traditionalEnabled
+              ? allTraditionalEnabled
+                ? `Connected root geometry with all traditional ${scale.notesPerString}NPS positions in reference.`
+                : `Connected root geometry with the nearest traditional ${scale.notesPerString}NPS position and neighboring exits in reference.`
+              : octavesOnly
+              ? `Repeat the two-string figure anchored with your ${FINGER_LABELS[startFinger].toLowerCase()} in each higher octave.`
+              : showAll
               ? `All three ${scaleName} geometries from the root on the ${ANCHOR_LABELS[anchorString]} string, overlaid across the neck.`
               : startFinger === 1
                 ? `Start on the ${ANCHOR_LABELS[anchorString]}-string root with your index finger, then follow ${scale.notesPerString} notes per string toward the higher strings.`
@@ -167,31 +188,137 @@ export function FingeringVisualizer({
           </div>
         </div>
 
-        {/* Show all toggle */}
-        <div className="mb-4 flex items-center justify-between rounded-lg border border-border bg-secondary/50 px-4 py-3">
-          <div>
-            <p className="text-sm font-medium text-foreground">Show all starting fingers</p>
-            <p className="text-xs text-muted-foreground">
-              Overlay the {scale.notesPerString}NPS and both compact positions.
-            </p>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={showAll}
-            onClick={() => setShowAll((v) => !v)}
+        <div className="mb-4 grid gap-3 lg:grid-cols-3">
+          {/* Show all toggle */}
+          <div
             className={cn(
-              'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors',
-              showAll ? 'bg-primary' : 'bg-muted',
+              'flex items-center justify-between rounded-lg border border-border bg-secondary/50 px-4 py-3 transition-opacity',
+              (octavesOnly || traditionalEnabled) && 'opacity-40',
             )}
           >
-            <span
+            <div>
+              <p className="text-sm font-medium text-foreground">Show all starting fingers</p>
+              <p className="text-xs text-muted-foreground">
+                Overlay the {scale.notesPerString}NPS and both compact positions.
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-label="Show all starting fingers"
+              aria-checked={showAll}
+              disabled={octavesOnly || traditionalEnabled}
+              onClick={() => setShowAll((v) => !v)}
               className={cn(
-                'inline-block h-4 w-4 transform rounded-full bg-background transition-transform',
-                showAll ? 'translate-x-6' : 'translate-x-1',
+                'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors',
+                showAll ? 'bg-primary' : 'bg-muted',
               )}
-            />
-          </button>
+            >
+              <span
+                className={cn(
+                  'inline-block h-4 w-4 transform rounded-full bg-background transition-transform',
+                  showAll ? 'translate-x-6' : 'translate-x-1',
+                )}
+              />
+            </button>
+          </div>
+
+          {/* Octave isolation toggle */}
+          <div className="flex items-center justify-between rounded-lg border border-border bg-secondary/50 px-4 py-3">
+            <div>
+              <p className="text-sm font-medium text-foreground">Octave groups only</p>
+              <p className="text-xs text-muted-foreground">
+                Repeat the same figure on each two-string group.
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-label="Octave groups only"
+              aria-checked={octavesOnly}
+              onClick={() => {
+                const next = !octavesOnly
+                setOctavesOnly(next)
+                if (next) {
+                  setShowAll(false)
+                  setShowTraditional(false)
+                }
+              }}
+              className={cn(
+                'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors',
+                octavesOnly ? 'bg-primary' : 'bg-muted',
+              )}
+            >
+              <span
+                className={cn(
+                  'inline-block h-4 w-4 transform rounded-full bg-background transition-transform',
+                  octavesOnly ? 'translate-x-6' : 'translate-x-1',
+                )}
+              />
+            </button>
+          </div>
+
+          {/* Traditional position reference */}
+          <div
+            className={cn(
+              'flex items-center justify-between rounded-lg border border-border bg-secondary/50 px-4 py-3',
+              scale.family === 'custom' && 'opacity-40',
+            )}
+          >
+            <div>
+              <p className="text-sm font-medium text-foreground">
+                Traditional position reference
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {scale.family === 'custom'
+                  ? 'Available for standard scale families.'
+                  : `Reveal the matching ${scale.notesPerString}NPS box and neighboring exits.`}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!traditionalEnabled) {
+                    setShowTraditional(true)
+                    setShowAll(false)
+                    setOctavesOnly(false)
+                  }
+                  setShowAllTraditional(!allTraditionalEnabled)
+                }}
+                disabled={scale.family === 'custom'}
+                aria-pressed={allTraditionalEnabled}
+                className="mt-2 text-xs font-medium text-primary transition-opacity disabled:opacity-30"
+              >
+                {allTraditionalEnabled ? 'Show matched position' : 'Show all positions'}
+              </button>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-label="Traditional position reference"
+              aria-checked={traditionalEnabled}
+              disabled={scale.family === 'custom'}
+              onClick={() => {
+                const next = !showTraditional
+                setShowTraditional(next)
+                setShowAllTraditional(false)
+                if (next) {
+                  setShowAll(false)
+                  setOctavesOnly(false)
+                }
+              }}
+              className={cn(
+                'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors',
+                traditionalEnabled ? 'bg-primary' : 'bg-muted',
+              )}
+            >
+              <span
+                className={cn(
+                  'inline-block h-4 w-4 transform rounded-full bg-background transition-transform',
+                  traditionalEnabled ? 'translate-x-6' : 'translate-x-1',
+                )}
+              />
+            </button>
+          </div>
         </div>
 
         {/* Board */}
@@ -199,32 +326,80 @@ export function FingeringVisualizer({
           results={results}
           labelMode={effectiveLabel}
           showAll={showAll}
+          octavesOnly={octavesOnly}
           scaleLabel={scaleName}
+          traditionalPositions={traditionalPositions}
+          showAllTraditional={allTraditionalEnabled}
         />
 
         {/* Legend */}
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-4">
-          {emphasizedDegrees(scale).map((degree) => (
-            <div key={degree} className="flex items-center gap-2">
-              <span
-                className="h-3.5 w-3.5 rounded-full"
-                style={{ backgroundColor: SCALE_DEGREE_COLORS[degree] }}
-              />
-              <span className="text-sm text-muted-foreground">
-                {SCALE_DEGREE_LABELS[degree]}
-              </span>
-            </div>
-          ))}
-          {otherDegrees(scale).length > 0 && (
-            <div className="flex items-center gap-2">
-              <span
-                className="h-3.5 w-3.5 rounded-full"
-                style={{ backgroundColor: SCALE_DEGREE_COLORS['2'] }}
-              />
-              <span className="text-sm text-muted-foreground">
-                Other scale tones · {otherDegrees(scale).join(', ')}
-              </span>
-            </div>
+          {allTraditionalEnabled ? (
+            traditionalPositions.map((position) => (
+              <div key={position.index} className="flex items-center gap-2">
+                <span
+                  className="h-3.5 w-3.5 rounded-full"
+                  style={{
+                    backgroundColor:
+                      SHAPE_COLORS[
+                        SHAPE_ORDER[
+                          (position.index - 1) % SHAPE_ORDER.length
+                        ]
+                      ],
+                  }}
+                />
+                <span className="text-sm text-muted-foreground">
+                  Position {position.index}
+                </span>
+              </div>
+            ))
+          ) : (
+            <>
+              {emphasizedDegrees(scale).map((degree) => (
+                <div key={degree} className="flex items-center gap-2">
+                  <span
+                    className="h-3.5 w-3.5 rounded-full"
+                    style={{ backgroundColor: SCALE_DEGREE_COLORS[degree] }}
+                  />
+                  <span className="text-sm text-muted-foreground">
+                    {SCALE_DEGREE_LABELS[degree]}
+                  </span>
+                </div>
+              ))}
+              {otherDegrees(scale).length > 0 && (
+                <div className="flex items-center gap-2">
+                  <span
+                    className="h-3.5 w-3.5 rounded-full"
+                    style={{ backgroundColor: SCALE_DEGREE_COLORS['2'] }}
+                  />
+                  <span className="text-sm text-muted-foreground">
+                    Other scale tones · {otherDegrees(scale).join(', ')}
+                  </span>
+                </div>
+              )}
+            </>
+          )}
+          <div className="flex items-center gap-2">
+            <span className="h-3.5 w-6 rounded-full border-2 border-dashed border-primary" />
+            <span className="text-sm text-muted-foreground">
+              {octavesOnly ? 'Two-string octave group' : 'Octave pair'}
+            </span>
+          </div>
+          {traditionalEnabled && !allTraditionalEnabled && (
+            <>
+              <div className="flex items-center gap-2">
+                <span className="h-3.5 w-6 rounded-sm border-2 border-dashed border-muted-foreground" />
+                <span className="text-sm text-muted-foreground">
+                  Traditional position
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="h-3.5 w-3.5 rounded-full border-2 border-dashed border-primary" />
+                <span className="text-sm text-muted-foreground">
+                  Position transition
+                </span>
+              </div>
+            </>
           )}
           {!showAll && (
             <div className="flex items-center gap-2">
@@ -251,12 +426,13 @@ export function FingeringVisualizer({
       {/* Finger direction cards */}
       <div className="mt-6 grid gap-3 sm:grid-cols-3">
         {FINGERS.map((f) => {
-          const on = !showAll && startFinger === f
+          const on = !octavesOnly && !showAll && startFinger === f
           return (
             <button
               key={f}
               type="button"
               onClick={() => {
+                setOctavesOnly(false)
                 setShowAll(false)
                 setStartFinger(f)
               }}

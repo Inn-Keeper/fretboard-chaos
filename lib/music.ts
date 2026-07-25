@@ -196,9 +196,11 @@ const OTHER_SCALE_TONE = 'oklch(0.66 0.02 260)'
 export const SCALE_DEGREE_COLORS: Record<ScaleDegree, string> = {
   R: INTERVAL_COLORS.R,
   '♭2': OTHER_SCALE_TONE,
+  '♯2': OTHER_SCALE_TONE,
   '2': OTHER_SCALE_TONE,
   '♭3': INTERVAL_COLORS['3'],
   '3': INTERVAL_COLORS['3'],
+  '♭4': OTHER_SCALE_TONE,
   '4': OTHER_SCALE_TONE,
   '♯4': OTHER_SCALE_TONE,
   '♯4/♭5': INTERVAL_COLORS['5'],
@@ -208,6 +210,7 @@ export const SCALE_DEGREE_COLORS: Record<ScaleDegree, string> = {
   '♭6': OTHER_SCALE_TONE,
   '♯5/♭6': INTERVAL_COLORS['5'],
   '6': OTHER_SCALE_TONE,
+  '♭♭7': OTHER_SCALE_TONE,
   '♭7': OTHER_SCALE_TONE,
   '7': OTHER_SCALE_TONE,
 }
@@ -215,9 +218,11 @@ export const SCALE_DEGREE_COLORS: Record<ScaleDegree, string> = {
 export const SCALE_DEGREE_LABELS: Record<ScaleDegree, string> = {
   R: 'Root',
   '♭2': 'Minor 2nd',
+  '♯2': 'Augmented 2nd',
   '2': 'Major 2nd',
   '♭3': 'Minor 3rd',
   '3': 'Major 3rd',
+  '♭4': 'Diminished 4th',
   '4': 'Perfect 4th',
   '♯4': 'Augmented 4th',
   '♯4/♭5': 'Augmented 4th / Diminished 5th',
@@ -227,6 +232,7 @@ export const SCALE_DEGREE_LABELS: Record<ScaleDegree, string> = {
   '♭6': 'Minor 6th',
   '♯5/♭6': 'Augmented 5th / Minor 6th',
   '6': 'Major 6th',
+  '♭♭7': 'Diminished 7th',
   '♭7': 'Minor 7th',
   '7': 'Major 7th',
 }
