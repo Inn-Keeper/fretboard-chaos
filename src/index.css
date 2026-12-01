@@ -97,3 +97,18 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Let complete options move to the next row before their labels break. */
+.selection-track {
+  flex-wrap: wrap;
+  row-gap: 0.2rem;
+}
+
+.selection-track > button {
+  flex: 1 1 auto;
+  max-width: 100%;
+  padding-block: 0.25rem;
+  line-height: 1.35;
+  white-space: normal;
+  text-wrap: pretty;
+}
