@@ -24,6 +24,7 @@ export function FindPractice({ root, scale, shapes, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const audio = useRef<AudioContext | null>(null)
   const [audioError, setAudioError] = useState(false)
+  const [playing, setPlaying] = useState(false)
   const [round, setRound] = useState(0)
   const [step, setStep] = useState(0)
   const [found, setFound] = useState<Found[]>([])
@@ -49,14 +50,17 @@ export function FindPractice({ root, scale, shapes, onClose }: Props) {
     }
   }, [])
 
-  async function hear(midi?: number, semitones = target.semitones) {
+  async function hear(semitones = target.semitones) {
     try {
       const context = audio.current ??= new AudioContext()
       await context.resume()
       if (audio.current !== context) return
       const start = context.currentTime
-      const rootMidi = 48 + root
-      for (const [index, note] of [rootMidi, midi ?? rootMidi + semitones].entries()) {
+      // C4 register: an octave lower is too thin on laptop and phone speakers.
+      const rootMidi = 60 + root
+      // A unison is inaudible as an interval, so the root is heard against its octave.
+      const second = rootMidi + (semitones === 0 ? 12 : semitones)
+      for (const [index, note] of [rootMidi, second].entries()) {
         const at = start + index * 0.55
         const oscillator = context.createOscillator()
         const gain = context.createGain()
@@ -70,6 +74,8 @@ export function FindPractice({ root, scale, shapes, onClose }: Props) {
         oscillator.stop(at + 0.5)
       }
       setAudioError(false)
+      setPlaying(true)
+      setTimeout(() => setPlaying(false), 1050)
     } catch { setAudioError(true) }
   }
 
@@ -92,7 +98,7 @@ export function FindPractice({ root, scale, shapes, onClose }: Props) {
     if (found.length > current) return
     setMiss(null)
     setFound([...found, { string, fret, degree: tone.degree, name: nameOf(tone.semitones, tone.degree) }])
-    void hear(midi, tone.semitones)
+    void hear(tone.semitones)
     advance.current = setTimeout(() => {
       advance.current = undefined
       setStep(current + 1)
@@ -136,7 +142,9 @@ export function FindPractice({ root, scale, shapes, onClose }: Props) {
           ? <button type="button" className={cn(action, 'find-heading border-primary bg-primary font-medium text-primary-foreground hover:bg-primary/90')} onClick={nextRound}>
               {shapes.length > 1 ? 'Try the next shape' : 'Play again'}
             </button>
-          : <button type="button" className={action} onClick={() => void hear()}>Hear interval</button>}
+          : <button type="button" aria-pressed={playing} className={cn(action, playing && 'find-playing border-primary text-primary')} onClick={() => void hear()}>
+              {playing ? 'Playing…' : 'Hear interval'}
+            </button>}
       </div>
       <div className={cn('grid gap-y-1 text-center text-sm', complete && 'is-complete')}
         style={{ gridTemplateColumns: `3.25rem repeat(${frets.length}, minmax(0, 1fr))` }}>

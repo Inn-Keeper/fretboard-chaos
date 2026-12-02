@@ -122,6 +122,7 @@
 .find-progress { transition: background-color 240ms ease-out, transform 240ms ease-out; }
 .find-progress.is-found { transform: scale(1.15); }
 .find-heading { animation: cue-arrival 260ms ease-out both; }
+.find-playing { animation: find-ring 550ms ease-out 2; color: var(--primary); }
 .is-complete .find-dot { animation: find-pulse 420ms ease-in-out both; }
 
 @media (prefers-reduced-motion: reduce) {

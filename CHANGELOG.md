@@ -9,6 +9,9 @@
 - The root note picker opens an in-app panel of key chips instead of the browser's native list.
 - Find practice keeps found notes on the grid in their degree colors, moves to the next tone automatically, and animates correct taps, misses, progress, and completion.
 
+#### Fixed
+
+- Find's Hear interval plays an octave higher, sounds the root against its octave instead of a unison, and shows when it is playing.
 
 ## v0.2.0 — 2026-12-02
 
