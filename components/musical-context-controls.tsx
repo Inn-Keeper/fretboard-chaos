@@ -1,8 +1,8 @@
 import { CustomScaleBuilder } from '@/components/custom-scale-builder'
 import { ScaleSelector } from '@/components/scale-selector'
 import { NOTE_NAMES } from '@/lib/music'
-import type { ScaleFamily } from '@/lib/scales'
-import { cn } from '@/lib/utils'
+import { scaleDisplayName, scaleTemplateById, type ScaleFamily } from '@/lib/scales'
+import { useEffect, useRef, useState } from 'react'
 
 export type MusicalContextControlsProps = {
   root: number
@@ -16,51 +16,50 @@ export type MusicalContextControlsProps = {
 }
 
 export function MusicalContextControls(props: MusicalContextControlsProps) {
+  const [open, setOpen] = useState(false)
+  const bar = useRef<HTMLElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const template = scaleTemplateById(props.templateId)
+  const label = props.family === 'custom' || !template ? 'Custom' : scaleDisplayName(template)
+
+  useEffect(() => {
+    if (!open) return
+    const dismiss = (event: Event) => {
+      if (event.target instanceof Node && !bar.current?.contains(event.target)) setOpen(false)
+    }
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false)
+        trigger.current?.focus()
+      }
+    }
+    document.addEventListener('pointerdown', dismiss)
+    document.addEventListener('focusin', dismiss)
+    document.addEventListener('keydown', escape)
+    return () => {
+      document.removeEventListener('pointerdown', dismiss)
+      document.removeEventListener('focusin', dismiss)
+      document.removeEventListener('keydown', escape)
+    }
+  }, [open])
+
   return (
-    <section
-      aria-labelledby="musical-context-title"
-      className="rounded-2xl border border-border bg-card/70 p-4 shadow-xl sm:p-6"
-    >
-      <div>
-        <p className="text-xs font-medium uppercase tracking-widest text-primary">
-          Musical context
-        </p>
-        <h2
-          id="musical-context-title"
-          className="mt-1 text-2xl font-semibold tracking-tight text-foreground"
-        >
-          Choose one root and scale.
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Shared by every geometry map.
-        </p>
-      </div>
-
-      <fieldset className="mt-5">
-        <legend className="mb-2 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-          Root note
-        </legend>
-        <div className="flex flex-wrap gap-1.5">
-          {NOTE_NAMES.map((name, index) => (
-            <button
-              key={name}
-              type="button"
-              onClick={() => props.onRootChange(index)}
-              aria-pressed={props.root === index}
-              className={cn(
-                'min-h-11 min-w-11 rounded-lg px-3 font-mono text-sm font-medium transition-colors',
-                props.root === index
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-secondary text-secondary-foreground hover:bg-accent',
-              )}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-
-      <div className="mt-5">
+    <section ref={bar} aria-label="Root and scale"
+      className="flex min-w-0 items-center gap-1">
+      <label className="flex items-center text-sm">
+        <select aria-label="Root note" value={props.root}
+          onChange={event => props.onRootChange(Number(event.target.value))}
+          className="context-picker">
+          {NOTE_NAMES.map((name, index) => <option key={name} value={index}>{name}</option>)}
+        </select>
+      </label>
+      <button ref={trigger} type="button" aria-expanded={open} aria-controls="scale-options"
+        onClick={() => setOpen(!open)}
+        className="context-picker">
+        <span className="sr-only">Scale </span><span className="block max-w-24 truncate sm:max-w-none">{label}</span>
+      </button>
+      <div id="scale-options" hidden={!open}
+        className="absolute inset-x-0 top-full mt-1 max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain rounded-xl border border-border bg-card p-3 shadow-xl sm:right-auto sm:w-[min(42rem,100%)]">
         <ScaleSelector
           family={props.family}
           templateId={props.templateId}
@@ -73,6 +72,8 @@ export function MusicalContextControls(props: MusicalContextControlsProps) {
             onChange={props.onCustomChange}
           />
         )}
+        <button type="button" onClick={() => { setOpen(false); trigger.current?.focus() }}
+          className="min-h-11 rounded-lg bg-primary px-4 font-medium text-primary-foreground">Done</button>
       </div>
     </section>
   )

@@ -153,7 +153,7 @@ test('time prompts apply subdivisions, rests, and motif constraints', () => {
 test('the contemporary page exposes progression, region, and motion controls', () => {
   const html = renderToStaticMarkup(<ThroughChanges />)
 
-  assert.match(html, /Learn the map\. Then make it move\./)
+  assert.match(html, /Through changes/)
   assert.match(html, /Major ii–V–I/)
   assert.match(html, /Minor iiø–V–i/)
   assert.match(html, /D–G/)
@@ -184,4 +184,10 @@ test('the contemporary page exposes progression, region, and motion controls', (
   assert.match(html, />Motif</)
   assert.match(html, /Dm7 harmony moving to G7/)
   assert.doesNotMatch(html, /overflow-x-auto|min-w-\[/)
+})
+
+test('custom chord symbols preserve selected sevenths and split thirds', () => {
+  assert.equal(freeChordSymbol(0, ['R', '5', '♭7']), 'C7(no3)')
+  assert.equal(freeChordSymbol(0, ['R', '5', '7']), 'Cmaj7(no3)')
+  assert.equal(freeChordSymbol(0, ['R', '♭3', '3', '5']), 'C [R ♭3 3 5]')
 })

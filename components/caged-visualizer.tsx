@@ -1,4 +1,6 @@
 import { FindPractice } from './find-practice'
+import type { CSSProperties } from 'react'
+import { SelectionTrack } from './selection-track'
 import { useState } from 'react'
 import { Fretboard } from '@/components/fretboard'
 import { SHAPE_INFO } from '@/lib/caged-notes'
@@ -52,18 +54,12 @@ export function CagedVisualizer({
         shapes={activeShapes.length ? activeShapes : SHAPE_ORDER} onClose={onCloseFind} />}
       <div className="rounded-2xl border border-border bg-card p-4 shadow-2xl sm:p-6">
         {/* Chord readout */}
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <div>
-            <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-              Now viewing
-            </p>
-            <h2 className="mt-1 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              {noteName(root)} <span className="text-primary">{scaleDisplayName(scale)}</span>
-            </h2>
+            <h2 className="text-lg font-semibold">CAGED Scale Geometry</h2>
+            <span className="sr-only">{noteName(root)} <span>{scaleDisplayName(scale)}</span></span>
           </div>
-          <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
-            Five chord-rooted windows filled with the same selected scale.
-          </p>
+
         </div>
 
         {/* Shape toggles */}
@@ -77,18 +73,10 @@ export function CagedVisualizer({
                   type="button"
                   onClick={() => toggleShape(id)}
                   aria-pressed={on}
-                  className={cn(
-                    'flex min-h-11 items-center gap-2 rounded-lg border px-3.5 font-mono text-sm font-semibold transition-colors',
-                    on
-                      ? 'border-transparent text-primary-foreground'
-                      : 'border-border bg-secondary text-muted-foreground hover:bg-accent',
-                  )}
-                  style={on ? { backgroundColor: SHAPE_COLORS[id], color: 'oklch(0.18 0.02 60)' } : undefined}
+                  style={{ '--shape-color': SHAPE_COLORS[id] } as CSSProperties}
+                  className="shape-option compact-option flex items-center gap-1.5 rounded-lg border border-border bg-secondary px-2.5 font-mono text-sm font-semibold hover:bg-accent"
                 >
-                  <span
-                    className="h-2.5 w-2.5 rounded-full"
-                    style={{ backgroundColor: on ? 'oklch(0.18 0.02 60)' : SHAPE_COLORS[id] }}
-                  />
+                  <span aria-hidden="true" className="shape-dot" style={{ color: SHAPE_COLORS[id] }} />
                   {id}
                 </button>
               )
@@ -96,7 +84,7 @@ export function CagedVisualizer({
             <button
               type="button"
               onClick={setAll}
-              className="min-h-11 rounded-lg border border-border bg-transparent px-3.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent"
+              className="compact-option rounded-lg border border-border bg-transparent px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent"
             >
               {allOn ? 'Clear all' : 'Show all'}
             </button>
@@ -104,7 +92,7 @@ export function CagedVisualizer({
         </Control>
 
         {/* View options */}
-        <div className="mb-6 grid gap-4 sm:grid-cols-3">
+        <div className="mb-4 grid gap-2 sm:grid-cols-3">
           <Segmented
             label="Color by"
             value={colorMode}
@@ -135,6 +123,7 @@ export function CagedVisualizer({
         </div>
 
         {/* The board */}
+        <div id="caged-practice-board" className="scroll-mt-32">
         <Fretboard
           root={root}
           scale={scale}
@@ -143,9 +132,10 @@ export function CagedVisualizer({
           labelMode={labelMode}
           showOutlines={showOutlines}
         />
+        </div>
 
         {/* Legend */}
-        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-4">
+        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border pt-2">
           {colorMode === 'degree' ? (
             <>
               {emphasizedDegrees(scale).map((degree) => (
@@ -171,7 +161,7 @@ export function CagedVisualizer({
       </div>
 
       {/* Shape cards */}
-      <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
         {SHAPE_ORDER.map((id) => {
           const on = activeShapes.includes(id)
           const info = SHAPE_INFO[id]
@@ -182,23 +172,19 @@ export function CagedVisualizer({
               onClick={() => toggleShape(id)}
               aria-pressed={on}
               className={cn(
-                'rounded-xl border p-4 text-left transition-colors',
+                'flex flex-col items-start rounded-xl border p-3 text-left transition-colors',
                 on ? 'border-transparent bg-card' : 'border-border bg-card/40 hover:bg-card',
               )}
-              style={on ? { boxShadow: `inset 3px 0 0 0 ${SHAPE_COLORS[id]}` } : undefined}
+              style={on ? { boxShadow: `inset 3px 0 0 ${SHAPE_COLORS[id]}` } : undefined}
             >
               <div className="flex items-center gap-2">
-                <span
-                  className="flex h-7 w-7 items-center justify-center rounded-md font-mono text-sm font-bold"
-                  style={{ backgroundColor: SHAPE_COLORS[id], color: 'oklch(0.18 0.02 60)' }}
-                >
-                  {id}
-                </span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-md font-mono text-sm font-bold"
+                  style={{ backgroundColor: SHAPE_COLORS[id], color: 'var(--primary-foreground)' }}>{id}</span>
                 <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                   {info.rootString}
                 </span>
               </div>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{info.blurb}</p>
+              <p className="mt-2 text-sm leading-snug text-muted-foreground">{info.blurb}</p>
             </button>
           )
         })}
@@ -210,7 +196,7 @@ export function CagedVisualizer({
 function Control({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="mb-5">
-      <p className="mb-2 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+      <p className="mb-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
         {label}
       </p>
       {children}
@@ -231,10 +217,10 @@ function Segmented({
 }) {
   return (
     <div>
-      <p className="mb-2 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+      <p className="mb-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
         {label}
       </p>
-      <div className="inline-flex w-full rounded-lg border border-border bg-secondary p-1">
+      <SelectionTrack className="inline-flex w-full rounded-lg border border-border bg-secondary p-1">
         {options.map((opt) => (
           <button
             key={opt.value}
@@ -251,7 +237,7 @@ function Segmented({
             {opt.label}
           </button>
         ))}
-      </div>
+      </SelectionTrack>
     </div>
   )
 }

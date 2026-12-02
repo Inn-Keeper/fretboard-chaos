@@ -1,3 +1,4 @@
+import { SelectionTrack } from './selection-track'
 import {
   scaleTemplatesForFamily,
   type ScaleFamily,
@@ -35,7 +36,7 @@ export function ScaleSelector({
   return (
     <div
       className={cn(
-        'mb-5 grid gap-4',
+        'mb-4 grid gap-2',
         family === 'custom' ? 'sm:max-w-xl' : 'sm:grid-cols-2',
       )}
     >
@@ -102,12 +103,12 @@ export function ScaleSelector({
 function Selector({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <fieldset>
-      <legend className="mb-2 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+      <legend className="mb-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
         {label}
       </legend>
-      <div className="flex min-h-11 flex-wrap gap-1 rounded-lg border border-border bg-secondary p-1">
+      <SelectionTrack className="flex min-h-11 flex-wrap gap-1 rounded-lg border border-border bg-secondary p-1">
         {children}
-      </div>
+      </SelectionTrack>
     </fieldset>
   )
 }

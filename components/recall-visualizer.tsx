@@ -1,3 +1,5 @@
+import { SelectionTrack } from './selection-track'
+import { useBoardTransition } from './use-board-transition'
 import { useState } from 'react'
 import { ANCHOR_LABELS, ANCHOR_STRINGS } from '@/lib/fingering'
 import {
@@ -148,23 +150,19 @@ export function RecallVisualizer({
 
   return (
     <div className="rounded-2xl border border-border bg-card p-4 shadow-2xl sm:p-6">
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <div>
-          <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            Now practicing
-          </p>
-          <h3 className="mt-1 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-            {noteName(root)} <span className="text-primary">{scaleName}</span>
-          </h3>
+          <h2 className="text-lg font-semibold">Recall Geometry</h2>
+            <span className="sr-only">{noteName(root)} <span>{scaleName}</span></span>
         </div>
         <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-          Study one compact figure, hide it, then rebuild it from the anchored root.
+          Study the shape, then rebuild it from the root.
         </p>
       </div>
 
-      <div className="mb-5 grid gap-4 lg:grid-cols-3">
+      <div className="mb-4 grid gap-2 lg:grid-cols-3">
         <fieldset>
-          <legend className="mb-2 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+          <legend className="mb-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
             Root anchor
           </legend>
           <Segmented>
@@ -186,7 +184,7 @@ export function RecallVisualizer({
         </fieldset>
 
         <fieldset>
-          <legend className="mb-2 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+          <legend className="mb-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
             Difficulty
           </legend>
           <Segmented>
@@ -208,7 +206,7 @@ export function RecallVisualizer({
         </fieldset>
 
         <fieldset>
-          <legend className="mb-2 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+          <legend className="mb-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
             Memory phase
           </legend>
           <Segmented>
@@ -257,9 +255,9 @@ export function RecallVisualizer({
 
 function Segmented({ children }: { children: React.ReactNode }) {
   return (
-    <div className="inline-flex w-full rounded-lg border border-border bg-secondary p-1">
+    <SelectionTrack className="inline-flex w-full rounded-lg border border-border bg-secondary p-1">
       {children}
-    </div>
+    </SelectionTrack>
   )
 }
 
@@ -294,6 +292,9 @@ function RecallBoard({
   incorrect: Set<string>
   onGuess: (string: number, fret: number) => void
 }) {
+  const boardRef = useBoardTransition(
+    [root, scale.id, geometry.strings, geometry.notes.map(n => n.fret), phase].join('|'),
+  )
   const fretCount = geometry.windowEnd - geometry.windowStart + 1
   const width = BOARD_LEFT + fretCount * FRET_WIDTH + 20
   const height = TOP + (geometry.strings.length - 1) * STRING_GAP + 58
@@ -311,7 +312,7 @@ function RecallBoard({
       role="group"
       aria-label={`${noteName(root)} ${scaleDisplayName(scale)} recall figure in ${phase} phase`}
     >
-      <svg
+      <svg ref={boardRef}
         viewBox={`0 0 ${width} ${height}`}
         width={width}
         height={height}

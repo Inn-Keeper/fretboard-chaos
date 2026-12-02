@@ -3,27 +3,27 @@ import type { ShapeId } from '@/lib/music'
 export const SHAPE_INFO: Record<ShapeId, { title: string; blurb: string; rootString: string }> = {
   C: {
     title: 'C shape',
-    blurb: 'Root on the 5th string. The trickiest to barre — most players use it as a partial grip.',
+    blurb: 'Try a partial grip for the wide stretch.',
     rootString: '5th string',
   },
   A: {
     title: 'A shape',
-    blurb: 'Root on the 5th string. A compact barre chord that sits just above the C shape.',
+    blurb: 'A compact barre above the C shape.',
     rootString: '5th string',
   },
   G: {
     title: 'G shape',
-    blurb: 'Root on the 6th (and 1st) string. Wide and stretchy, it bridges the A and E shapes.',
-    rootString: '6th string',
+    blurb: 'Links the A and E shapes.',
+    rootString: '6th & 1st strings',
   },
   E: {
     title: 'E shape',
-    blurb: 'Root on the 6th string. The classic barre chord — the most common movable shape.',
+    blurb: 'Move this barre along the neck.',
     rootString: '6th string',
   },
   D: {
     title: 'D shape',
-    blurb: 'Root on the 4th string. Bright and high on the neck, it links back to the C shape an octave up.',
+    blurb: 'Leads back to C one octave higher.',
     rootString: '4th string',
   },
 }

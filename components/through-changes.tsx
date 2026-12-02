@@ -1,3 +1,5 @@
+import { SelectionTrack } from './selection-track'
+import { useBoardTransition } from './use-board-transition'
 import { useEffect, useRef, useState } from 'react'
 import { OPEN_STRING_PITCHES } from '@/lib/fingering'
 import {
@@ -5,7 +7,7 @@ import {
   NOTE_NAMES,
   OPEN_STRINGS,
   STRING_LABELS,
-  noteName,
+  degreeNoteName,
 } from '@/lib/music'
 import { cn } from '@/lib/utils'
 import {
@@ -43,7 +45,7 @@ function practiceInstruction(
   const prompt = practicePrompt(tick, subdivision, rests, motif)
   if (!prompt) return `Rest · ${chord.name}`
   const note = chord.notes[prompt.voice]
-  const label = labelMode === 'note' ? noteName(note.pitchClass) : note.degree
+  const label = labelMode === 'note' ? degreeNoteName(chord.name, note.pitchClass, note.degree) : note.degree
   return `Play ${label} · ${STRING_LABELS[note.string]} string · ${chord.name}`
 }
 
@@ -93,54 +95,8 @@ const MOTIFS: { value: Motif; label: string }[] = [
 export function ThroughChanges() {
   return (
     <>
-      <section className="py-10 sm:py-14">
-        <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
-          <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-          Contemporary practice
-        </p>
-        <h1 className="mt-5 max-w-3xl text-balance text-3xl font-semibold leading-tight tracking-tight text-foreground sm:text-5xl">
-          Learn the map. Then make it move.
-        </h1>
-        <p className="mt-4 max-w-3xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
-          Connect guide tones, reveal complete harmony, train your ear, and
-          practice the movement in time without falling back into another box.
-        </p>
-      </section>
-
+      <h1 className="py-5 text-2xl font-semibold">Through changes</h1>
       <HarmonyPractice />
-
-      <section className="border-t border-border py-14 sm:py-20">
-        <h2 className="text-balance text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-          One progressive method
-        </h2>
-        <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
-          <MethodStep
-            n="01"
-            title="Guide tones"
-            body="Connect each third and seventh with minimum movement."
-          />
-          <MethodStep
-            n="02"
-            title="Seventh chords"
-            body="Reveal roots and fifths around that harmonic skeleton."
-          />
-          <MethodStep
-            n="03"
-            title="Tensions"
-            body="Add only colors that fit the chord’s harmonic function."
-          />
-          <MethodStep
-            n="04"
-            title="Hear and find"
-            body="Hear the destination before locating it on the neck."
-          />
-          <MethodStep
-            n="05"
-            title="Play in time"
-            body="Apply subdivisions, rests, and short voice-leading motifs."
-          />
-        </div>
-      </section>
     </>
   )
 }
@@ -405,10 +361,10 @@ function HarmonyPractice() {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.code !== 'Space' || event.repeat) return
+      if (event.defaultPrevented || event.code !== 'Space' || event.repeat) return
       if (
-        event.target instanceof HTMLElement &&
-        event.target.closest('button, input, select, textarea, [contenteditable="true"]')
+        event.target instanceof Element &&
+        event.target.closest('button, [role="button"], input, select, textarea, [contenteditable="true"]')
       ) {
         return
       }
@@ -457,10 +413,10 @@ function HarmonyPractice() {
         </div>
 
         <fieldset className="mb-5">
-          <legend className="mb-2 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+          <legend className="mb-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
             Key center
           </legend>
-          <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-12">
+          <div className="grid w-fit max-w-full grid-cols-6 gap-1 sm:grid-cols-12">
             {NOTE_NAMES.map((name, pitchClass) => (
               <button
                 key={name}
@@ -468,7 +424,7 @@ function HarmonyPractice() {
                 onClick={() => resetPractice(() => setKey(pitchClass))}
                 aria-pressed={key === pitchClass}
                 className={cn(
-                  'min-h-10 rounded-lg px-2 font-mono text-sm font-medium transition-colors',
+                  'compact-option min-w-8 rounded-md px-2 font-mono text-sm font-medium transition-colors',
                   key === pitchClass
                     ? 'bg-primary text-primary-foreground'
                     : 'bg-secondary text-muted-foreground hover:text-foreground',
@@ -480,7 +436,7 @@ function HarmonyPractice() {
           </div>
         </fieldset>
 
-        <div className="mb-5 grid gap-4 lg:grid-cols-2">
+        <div className="mb-4 grid gap-2 lg:grid-cols-2">
           <Control
             label="Progression"
             options={PROGRESSIONS}
@@ -522,10 +478,10 @@ function HarmonyPractice() {
         </div>
 
         <fieldset className="mb-4">
-          <legend className="mb-2 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+          <legend className="mb-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
             Harmonic step
           </legend>
-          <div className="inline-flex w-full rounded-lg border border-border bg-secondary p-1">
+          <SelectionTrack className="inline-flex w-full rounded-lg border border-border bg-secondary p-1">
             {voicings.map((voicing, index) => (
               <button
                 key={`${voicing.numeral}-${voicing.name}`}
@@ -548,7 +504,7 @@ function HarmonyPractice() {
                 <span>{voicing.name}</span>
               </button>
             ))}
-          </div>
+          </SelectionTrack>
         </fieldset>
 
         <p className="mb-4 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
@@ -716,7 +672,7 @@ function HarmonyPractice() {
                 'Not there yet. Listen again or try another fret.'}
               {earMode &&
                 earResult === 'correct' &&
-                `Correct — ${noteName(earTarget.pitchClass)}, the ${
+                `Correct — ${degreeNoteName(next.name, earTarget.pitchClass, earTarget.degree)}, the ${
                   earTarget.degree
                 } of ${next.name}, on ${STRING_LABELS[earTarget.string]} fret ${
                   earTarget.fret
@@ -822,10 +778,10 @@ function HarmonyPractice() {
               {holdSource === 'free' && (
                 <>
                   <fieldset>
-                    <legend className="mb-2 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+                    <legend className="mb-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
                       Free chord root
                     </legend>
-                    <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-12">
+                    <div className="grid w-fit max-w-full grid-cols-6 gap-1 sm:grid-cols-12">
                       {NOTE_NAMES.map((name, pitchClass) => (
                         <button
                           key={name}
@@ -835,7 +791,7 @@ function HarmonyPractice() {
                           }}
                           aria-pressed={freeRoot === pitchClass}
                           className={cn(
-                            'min-h-9 rounded-lg px-1 font-mono text-xs font-medium transition-colors',
+                            'compact-option min-w-8 rounded-md px-1 font-mono text-xs font-medium transition-colors',
                             freeRoot === pitchClass
                               ? 'bg-primary text-primary-foreground'
                               : 'bg-secondary text-muted-foreground hover:text-foreground',
@@ -863,7 +819,7 @@ function HarmonyPractice() {
                   />
 
                   <fieldset>
-                    <legend className="mb-2 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+                    <legend className="mb-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
                       Custom chord tones
                     </legend>
                     <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-7">
@@ -875,7 +831,7 @@ function HarmonyPractice() {
                           onClick={() => toggleFreeDegree(degree)}
                           aria-pressed={freeDegrees.includes(degree)}
                           className={cn(
-                            'min-h-9 rounded-lg px-1 font-mono text-xs font-medium transition-colors disabled:cursor-default',
+                            'compact-option min-w-8 rounded-md px-1 font-mono text-xs font-medium transition-colors disabled:cursor-default',
                             freeDegrees.includes(degree)
                               ? 'bg-primary text-primary-foreground'
                               : 'bg-secondary text-muted-foreground hover:text-foreground',
@@ -958,10 +914,10 @@ function Control({
 }) {
   return (
     <fieldset>
-      <legend className="mb-2 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+      <legend className="mb-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
         {label}
       </legend>
-      <div className="inline-flex w-full rounded-lg border border-border bg-secondary p-1">
+      <SelectionTrack className="inline-flex w-full rounded-lg border border-border bg-secondary p-1">
         {options.map((option) => (
           <button
             key={option.value}
@@ -978,7 +934,7 @@ function Control({
             {option.label}
           </button>
         ))}
-      </div>
+      </SelectionTrack>
     </fieldset>
   )
 }
@@ -1027,6 +983,9 @@ function HarmonyBoard({
   cueIndex: number
   onGuess: (string: number, fret: number) => void
 }) {
+  const boardRef = useBoardTransition(
+    [current.name, next.name, strings, labelMode, layer, earMode].join('|'),
+  )
   const window = fretWindow(current, next)
   const fretCount = window.end - window.start + 1
   const width = BOARD_LEFT + fretCount * FRET_WIDTH + 18
@@ -1035,8 +994,8 @@ function HarmonyBoard({
     BOARD_LEFT + (fret - window.start + 0.5) * FRET_WIDTH
   const stringY = (string: number) =>
     TOP + (OPEN_STRINGS.length - 1 - string) * STRING_GAP
-  const labelFor = (note: { pitchClass: number; degree: string }) =>
-    labelMode === 'note' ? noteName(note.pitchClass) : note.degree
+  const labelFor = (note: { pitchClass: number; degree: string }, chord = current) =>
+    labelMode === 'note' ? degreeNoteName(chord.name, note.pitchClass, note.degree) : note.degree
   const reserved = [...current.notes, ...next.notes]
   const context = positionHarmonyTones(
     current,
@@ -1069,11 +1028,11 @@ function HarmonyBoard({
               <span className="font-mono text-foreground">
                 {STRING_LABELS[note.string]}
               </span>{' '}
-              · {noteName(note.pitchClass)} {note.degree}{' '}
+              · {degreeNoteName(current.name, note.pitchClass, note.degree)} {note.degree}{' '}
               <span className="text-primary">
                 {movement === 0
                   ? 'holds'
-                  : `→ ${noteName(destination.pitchClass)} ${
+                  : `→ ${degreeNoteName(next.name, destination.pitchClass, destination.degree)} ${
                       destination.degree
                     } · ${movement > 0 ? '+' : '−'}${Math.abs(movement)} fret${
                       Math.abs(movement) === 1 ? '' : 's'
@@ -1091,7 +1050,7 @@ function HarmonyBoard({
           .map((string) => STRING_LABELS[string])
           .join(' and ')} strings`}
       >
-        <svg
+        <svg ref={boardRef}
           viewBox={`0 0 ${width} ${height}`}
           width={width}
           height={height}
@@ -1261,7 +1220,7 @@ function HarmonyBoard({
                   fontWeight={700}
                   fill="#80c8f2"
                 >
-                  {labelFor(note)}
+                  {labelFor(note, next)}
                 </text>
               </g>
             )
@@ -1424,7 +1383,7 @@ function PracticeSequence({
           >
             {prompt
               ? labelMode === 'note'
-                ? noteName(chord.notes[prompt.voice].pitchClass)
+                ? degreeNoteName(chord.name, chord.notes[prompt.voice].pitchClass, chord.notes[prompt.voice].degree)
                 : chord.notes[prompt.voice].degree
               : '—'}
           </span>
@@ -1541,24 +1500,4 @@ function metronomeClick(
 ) {
   const midi = accent ? 84 : 79
   sound(context, midi, context.currentTime, 0.06, 0.08 * volume, 'square')
-}
-
-function MethodStep({
-  n,
-  title,
-  body,
-}: {
-  n: string
-  title: string
-  body: string
-}) {
-  return (
-    <div>
-      <span className="font-mono text-sm font-semibold text-primary">{n}</span>
-      <h3 className="mt-3 text-lg font-semibold text-foreground">{title}</h3>
-      <p className="mt-2 text-pretty leading-relaxed text-muted-foreground">
-        {body}
-      </p>
-    </div>
-  )
 }

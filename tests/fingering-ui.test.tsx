@@ -16,7 +16,7 @@ test('the fingering view exposes scale families and the default 3NPS geometry', 
     <FingeringVisualizer root={9} scale={scaleTemplateById('major')!} />,
   )
 
-  assert.match(html, /Now viewing/)
+  assert.match(html, /Fingering Geometry/)
   assert.match(html, /3 notes per string/)
   assert.match(html, /Other scale tones/)
   assert.match(html, /Octave pair/)

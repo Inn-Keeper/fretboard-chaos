@@ -1,3 +1,4 @@
+import { SelectionTrack } from './selection-track'
 import { useState } from 'react'
 import {
   BiDiagonalFretboard,
@@ -23,27 +24,22 @@ export function BiDiagonalVisualizer({
 
   return (
     <div className="rounded-2xl border border-border bg-card p-4 shadow-2xl sm:p-6">
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <div>
-          <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-            Now viewing
-          </p>
-          <h3 className="mt-1 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-            {noteName(root)} <span className="text-primary">{scaleName}</span>
-          </h3>
+          <h2 className="text-lg font-semibold">Bi-diagonal Harmony</h2>
+            <span className="sr-only">{noteName(root)} <span>{scaleName}</span></span>
         </div>
         <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-          Follow the R–3–5 spine toward the nut or toward higher notes while the
-          rest of the selected scale stays quietly visible.
+          Trace the triad in both directions.
         </p>
       </div>
 
-      <div className="mb-5 grid gap-4 sm:grid-cols-2">
+      <div className="mb-4 grid gap-2 sm:grid-cols-2">
         <fieldset>
-          <legend className="mb-2 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+          <legend className="mb-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
             Root anchor
           </legend>
-          <div className="inline-flex w-full rounded-lg border border-border bg-secondary p-1">
+          <SelectionTrack className="inline-flex w-full rounded-lg border border-border bg-secondary p-1">
             {ANCHOR_STRINGS.map((string) => (
               <button
                 key={string}
@@ -60,14 +56,14 @@ export function BiDiagonalVisualizer({
                 {ANCHOR_LABELS[string]}
               </button>
             ))}
-          </div>
+          </SelectionTrack>
         </fieldset>
 
         <fieldset>
-          <legend className="mb-2 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+          <legend className="mb-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
             Labels
           </legend>
-          <div className="inline-flex w-full rounded-lg border border-border bg-secondary p-1">
+          <SelectionTrack className="inline-flex w-full rounded-lg border border-border bg-secondary p-1">
             {(['degree', 'note'] as const).map((mode) => (
               <button
                 key={mode}
@@ -84,7 +80,7 @@ export function BiDiagonalVisualizer({
                 {mode === 'degree' ? 'Degrees' : 'Notes'}
               </button>
             ))}
-          </div>
+          </SelectionTrack>
         </fieldset>
       </div>
 

@@ -25,11 +25,15 @@ export default function App() {
     <div className="min-h-dvh bg-background">
       <a
         href="#main-content"
+        onClick={(event) => {
+          event.preventDefault()
+          document.getElementById('main-content')?.focus()
+        }}
         className="sr-only fixed left-4 top-4 z-50 rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground focus:not-sr-only"
       >
         Skip to main content
       </a>
-      <header className="sticky top-0 z-10 border-b border-border bg-background/80 backdrop-blur-md">
+      <header className={cn('border-b border-border bg-background/80 backdrop-blur-md', page === 'changes' && 'sticky top-0 z-10')}>
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
           <a href="#/maps" className="flex items-center gap-2.5">
             <img src="/icon.svg" alt="" aria-hidden="true" className="h-8 w-8 rounded-lg" />
@@ -73,9 +77,7 @@ export default function App() {
 
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-muted-foreground sm:px-6">
-          <div className="flex flex-col items-center justify-between gap-2 sm:flex-row">
-            <p>Fretboard — an interactive way to kill the pain and play some music after all!</p>
-          </div>
+
           <p className="text-center text-xs sm:text-left">
             Developed by Dalton Castro ·{' '}
             <a
@@ -114,54 +116,12 @@ export default function App() {
 function FretboardMaps() {
   return (
     <>
-      <section className="py-6 sm:py-8">
-        <h1 className="max-w-3xl text-balance text-2xl font-semibold leading-tight tracking-tight text-foreground sm:text-3xl">
-          Learn the whole fretboard, not just the first few frets.
-        </h1>
-        <p className="mt-2 max-w-3xl text-pretty text-base leading-relaxed text-muted-foreground">
-          Choose one root and scale, then see it through CAGED windows, playable
-          fingerings, two R–3–5 directions, and a compact recall exercise.
-        </p>
-        <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
-          <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-          Fretboard geometry, visualized
-        </p>
-      </section>
-
+      <h1 className="sr-only">Fretboard maps</h1>
       <FretboardLab />
-
-      <section className="border-t border-border py-14 sm:py-20">
-        <h2 className="text-balance text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-          Why CAGED works
-        </h2>
-        <div className="mt-8 grid gap-8 md:grid-cols-3">
-          <Step
-            n="01"
-            title="Five shapes you already know"
-            body="C, A, G, E and D are open chords every beginner learns. Made movable, each one becomes a barre chord you can slide anywhere."
-          />
-          <Step
-            n="02"
-            title="They interlock"
-            body="Play a chord in order up the neck and the shapes connect end to end — the top of one shape is the bottom of the next, covering all 12 frets."
-          />
-          <Step
-            n="03"
-            title="One chord, five windows"
-            body="Because every shape spells the same chord, you can see the root, third and fifth repeat across the neck and start improvising anywhere."
-          />
-        </div>
-      </section>
+      <details className="border-t border-border py-5">
+        <summary className="cursor-pointer font-semibold">How CAGED works</summary>
+        <p className="mt-2 text-muted-foreground">Play open C, then the A shape rooted at fret 3 on the A string. Both contain C, E and G. Follow their shared notes up the neck.</p>
+      </details>
     </>
-  )
-}
-
-function Step({ n, title, body }: { n: string; title: string; body: string }) {
-  return (
-    <div>
-      <span className="font-mono text-sm font-semibold text-primary">{n}</span>
-      <h3 className="mt-3 text-lg font-semibold text-foreground">{title}</h3>
-      <p className="mt-2 text-pretty leading-relaxed text-muted-foreground">{body}</p>
-    </div>
   )
 }

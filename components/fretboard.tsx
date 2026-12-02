@@ -1,3 +1,5 @@
+import { useBoardTransition } from './use-board-transition'
+import { NeckViewport } from './neck-viewport'
 import {
   DOUBLE_MARKERS,
   FRET_MARKERS,
@@ -7,6 +9,7 @@ import {
   STRING_LABELS,
   SHAPE_COLORS,
   noteName,
+  degreeNoteName,
   type ShapeId,
 } from '@/lib/music'
 import {
@@ -50,6 +53,9 @@ export function Fretboard({
   labelMode,
   showOutlines,
 }: FretboardProps) {
+  const boardRef = useBoardTransition(
+    [root, scale.id, scale.tones.map(t => t.semitones), shapes, labelMode, colorMode, showOutlines].join('|'),
+  )
   // Scale notes grouped per CAGED window (for outlines) and flattened (for dots).
   const perShape = shapes.map((id) => ({
     id,
@@ -78,12 +84,9 @@ export function Fretboard({
       : SHAPE_COLORS[dot.shapes[0]]
 
   return (
-    <div
-      className="-mx-4 w-[calc(100%+2rem)] pb-2 sm:mx-0 sm:w-full"
-      role="img"
-      aria-label={`Guitar fretboard showing ${noteName(root)} ${scaleDisplayName(scale)} in CAGED scale windows`}
+    <NeckViewport label={`Guitar fretboard showing ${noteName(root)} ${scaleDisplayName(scale)} in CAGED scale windows`}
     >
-      <svg
+      <svg ref={boardRef}
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         width={WIDTH}
         height={HEIGHT}
@@ -207,7 +210,7 @@ export function Fretboard({
           const cy = stringY(dot.string)
           const color = colorForDot(dot)
           const isRoot = dot.degree === 'R'
-          const label = labelMode === 'note' ? noteName(dot.pitchClass) : dot.degree
+          const label = labelMode === 'note' ? degreeNoteName(noteName(root), dot.pitchClass, dot.degree) : dot.degree
           return (
             <g key={`dot-${dot.string}-${dot.fret}`}>
               <circle
@@ -233,7 +236,7 @@ export function Fretboard({
           )
         })}
       </svg>
-    </div>
+      </NeckViewport>
   )
 }
 

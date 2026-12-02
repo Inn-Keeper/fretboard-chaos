@@ -1,3 +1,4 @@
+import { SelectionTrack } from './selection-track'
 import { useState } from 'react'
 import { FingeringFretboard } from '@/components/fingering-fretboard'
 import {
@@ -67,14 +68,10 @@ export function FingeringVisualizer({
     <div id="fingering-tool" className="scroll-mt-20">
       <div className="rounded-2xl border border-border bg-card p-4 shadow-2xl sm:p-6">
         {/* Readout */}
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <div>
-            <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-              Now viewing
-            </p>
-            <h3 className="mt-1 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              {noteName(root)} <span className="text-primary">{scaleName}</span>
-            </h3>
+            <h2 className="text-lg font-semibold">Fingering Geometry</h2>
+            <span className="sr-only">{noteName(root)} <span>{scaleName}</span></span>
           </div>
           <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
             {traditionalEnabled
@@ -93,13 +90,13 @@ export function FingeringVisualizer({
           </p>
         </div>
 
-        <div className="mb-6 grid gap-4 sm:grid-cols-3">
+        <div className="mb-4 grid gap-2 sm:grid-cols-3">
           {/* Anchor string */}
           <div>
-            <p className="mb-2 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+            <p className="mb-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
               Root on string
             </p>
-            <div className="inline-flex w-full rounded-lg border border-border bg-secondary p-1">
+            <SelectionTrack className="inline-flex w-full rounded-lg border border-border bg-secondary p-1">
               {ANCHOR_STRINGS.map((s) => (
                 <button
                   key={s}
@@ -116,15 +113,15 @@ export function FingeringVisualizer({
                   {ANCHOR_LABELS[s]}
                 </button>
               ))}
-            </div>
+            </SelectionTrack>
           </div>
 
           {/* Starting finger */}
           <div>
-            <p className="mb-2 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+            <p className="mb-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
               Starting finger
             </p>
-            <div
+            <SelectionTrack
               className={cn(
                 'inline-flex w-full rounded-lg border border-border bg-secondary p-1 transition-opacity',
                 showAll && 'pointer-events-none opacity-40',
@@ -147,15 +144,15 @@ export function FingeringVisualizer({
                   {f}
                 </button>
               ))}
-            </div>
+            </SelectionTrack>
           </div>
 
           {/* Labels */}
           <div>
-            <p className="mb-2 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+            <p className="mb-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
               Labels
             </p>
-            <div className="inline-flex w-full rounded-lg border border-border bg-secondary p-1">
+            <SelectionTrack className="inline-flex w-full rounded-lg border border-border bg-secondary p-1">
               {(
                 [
                   { value: 'degree', label: 'Degrees' },
@@ -183,15 +180,17 @@ export function FingeringVisualizer({
                   </button>
                 )
               })}
-            </div>
+            </SelectionTrack>
           </div>
         </div>
 
-        <div className="mb-4 grid gap-3 lg:grid-cols-3">
+        <details className="mb-3">
+          <summary className="cursor-pointer py-1 text-sm font-medium">Fingering overlays</summary>
+          <div className="mt-2 grid gap-2 lg:grid-cols-3">
           {/* Show all toggle */}
           <div
             className={cn(
-              'flex items-center justify-between rounded-lg border border-border bg-secondary/50 px-4 py-3 transition-opacity',
+              'flex items-center justify-between rounded-lg border border-border bg-secondary/50 px-3 py-1.5 transition-opacity',
               (octavesOnly || traditionalEnabled) && 'opacity-40',
             )}
           >
@@ -223,7 +222,7 @@ export function FingeringVisualizer({
           </div>
 
           {/* Octave isolation toggle */}
-          <div className="flex items-center justify-between rounded-lg border border-border bg-secondary/50 px-4 py-3">
+          <div className="flex items-center justify-between rounded-lg border border-border bg-secondary/50 px-3 py-1.5">
             <div>
               <p className="text-sm font-medium text-foreground">Octave groups only</p>
               <p className="text-xs text-muted-foreground">
@@ -260,7 +259,7 @@ export function FingeringVisualizer({
           {/* Traditional position reference */}
           <div
             className={cn(
-              'flex items-center justify-between rounded-lg border border-border bg-secondary/50 px-4 py-3',
+              'flex items-center justify-between rounded-lg border border-border bg-secondary/50 px-3 py-1.5',
               scale.family === 'custom' && 'opacity-40',
             )}
           >
@@ -320,6 +319,8 @@ export function FingeringVisualizer({
           </div>
         </div>
 
+        </details>
+
         {/* Board */}
         <FingeringFretboard
           results={results}
@@ -332,7 +333,7 @@ export function FingeringVisualizer({
         />
 
         {/* Legend */}
-        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-4">
+        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border pt-2">
           {allTraditionalEnabled ? (
             traditionalPositions.map((position) => (
               <div key={position.index} className="flex items-center gap-2">
@@ -421,7 +422,7 @@ export function FingeringVisualizer({
       </div>
 
       {/* Finger direction cards */}
-      <div className="mt-6 grid gap-3 sm:grid-cols-3">
+      <div className="mt-3 grid gap-2 sm:grid-cols-3">
         {FINGERS.map((f) => {
           const on = !octavesOnly && !showAll && startFinger === f
           return (
@@ -435,7 +436,7 @@ export function FingeringVisualizer({
               }}
               aria-pressed={on}
               className={cn(
-                'rounded-xl border p-4 text-left transition-colors',
+                'rounded-xl border p-3 text-left transition-colors',
                 on ? 'border-transparent bg-card' : 'border-border bg-card/40 hover:bg-card',
               )}
               style={on ? { boxShadow: `inset 3px 0 0 0 ${FINGER_COLORS[f]}` } : undefined}

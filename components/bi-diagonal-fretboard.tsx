@@ -1,3 +1,5 @@
+import { useBoardTransition } from './use-board-transition'
+import { NeckViewport } from './neck-viewport'
 import type { BiDiagonalResult } from '@/lib/bi-diagonal'
 import {
   DOUBLE_MARKERS,
@@ -6,6 +8,7 @@ import {
   SCALE_DEGREE_COLORS,
   STRING_LABELS,
   noteName,
+  degreeNoteName,
 } from '@/lib/music'
 import { scaleDisplayName, type ScaleTemplate } from '@/lib/scales'
 
@@ -32,6 +35,9 @@ export function BiDiagonalFretboard({
   scale: ScaleTemplate
   labelMode: BiDiagonalLabelMode
 }) {
+  const boardRef = useBoardTransition(
+    [result.root, result.anchorString, scale.id, scale.tones.map(t => t.semitones), labelMode].join('|'),
+  )
   const missingDescription =
     result.missing.length > 0
       ? ` with ghost placeholders for missing ${result.missing.join(' and ')}`
@@ -41,8 +47,8 @@ export function BiDiagonalFretboard({
       ? node.ghost === 'third'
         ? '3?'
         : '5?'
-      : labelMode === 'note' && node.pitchClass !== null
-        ? noteName(node.pitchClass)
+      : labelMode === 'note' && node.pitchClass !== null && node.degree !== null
+        ? degreeNoteName(noteName(result.root), node.pitchClass, node.degree)
         : node.degree
   const points = (nodes: typeof result.nut.nodes) =>
     nodes.map((node) => `${noteX(node.fret)},${stringY(node.string)}`).join(' ')
@@ -75,12 +81,9 @@ export function BiDiagonalFretboard({
           ))}
         </div>
       )}
-      <div
-        className="-mx-4 w-[calc(100%+2rem)] pb-2 sm:mx-0 sm:w-full"
-        role="img"
-        aria-label={`Guitar fretboard showing ${noteName(result.root)} ${scaleDisplayName(scale)} bi-diagonal harmony${missingDescription}`}
+      <NeckViewport label={`Guitar fretboard showing ${noteName(result.root)} ${scaleDisplayName(scale)} bi-diagonal harmony${missingDescription}`}
       >
-        <svg
+        <svg ref={boardRef}
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
           width={WIDTH}
           height={HEIGHT}
@@ -256,7 +259,7 @@ export function BiDiagonalFretboard({
             </g>
           ))}
         </svg>
-      </div>
+      </NeckViewport>
     </>
   )
 }

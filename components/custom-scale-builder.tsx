@@ -41,7 +41,7 @@ export function CustomScaleBuilder({ selectedSemitones, onChange }: Props) {
               aria-pressed={active}
               onClick={() => toggle(tone.semitones)}
               className={cn(
-                'min-h-10 min-w-11 rounded-lg border px-3 font-mono text-sm font-medium transition-colors',
+                'compact-option min-w-8 rounded-md border px-2 font-mono text-sm font-medium transition-colors',
                 active
                   ? 'border-primary bg-primary text-primary-foreground'
                   : 'border-border bg-secondary text-muted-foreground hover:text-foreground',

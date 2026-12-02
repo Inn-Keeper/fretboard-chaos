@@ -98,6 +98,111 @@
   }
 }
 
+.context-picker {
+  @apply min-h-9 min-w-0 appearance-none rounded-md border border-border bg-secondary pl-2.5 pr-7 text-sm font-semibold text-foreground md:min-h-7;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23d2d3d5' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 4 4 4 4-4'/%3E%3C/svg%3E");
+  background-position: right 0.55rem center;
+  background-repeat: no-repeat;
+  background-size: 0.7rem;
+  cursor: pointer;
+}
+
+.context-picker:is(:hover, [aria-expanded="true"]) {
+  background-color: var(--accent);
+  border-color: var(--ring);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+
+  .context-picker,
+  button[aria-pressed] {
+    transition: background-color 160ms ease-out, border-color 160ms ease-out, color 160ms ease-out;
+  }
+}
+
+.shape-dot {
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background-color: transparent;
+}
+
+button[aria-pressed="true"] .shape-dot {
+  background-color: currentColor;
+}
+
+.selection-track {
+  position: relative;
+  isolation: isolate;
+}
+
+.selection-track[data-highlight]::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  left: 0;
+  top: 0;
+  width: var(--segment-width);
+  height: var(--segment-height);
+  transform: translate(var(--segment-x), var(--segment-y));
+  border-radius: var(--radius-md);
+  background: var(--primary);
+}
+
+.selection-track > button { position: relative; }
+
+.selection-track[data-highlight] > button[aria-pressed="true"] {
+  background-color: transparent;
+  color: var(--primary-foreground);
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .selection-track::before {
+    transition: transform 160ms ease-out, width 160ms ease-out, height 160ms ease-out;
+  }
+  .shape-dot { transition: background-color 160ms ease-out; }
+  button[role="switch"], button[aria-pressed] {
+    transition-property: color, background-color, border-color, box-shadow, opacity;
+  }
+}
+
+/* Shared dimensions for option groups on both practice pages. */
+.selection-track {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 0;
+  padding: 2px;
+}
+
+.selection-track > button,
+.compact-option {
+  min-height: 2.25rem;
+  font-size: 0.8125rem;
+  line-height: 1.15;
+}
+
+.selection-track > button { padding-inline: 0.55rem; }
+
+.shape-option[aria-pressed="true"] {
+  background-color: color-mix(in oklab, var(--shape-color) 12%, var(--secondary));
+  border-color: color-mix(in oklab, var(--shape-color) 30%, var(--secondary));
+}
+
+@media (min-width: 48rem) and (pointer: fine) {
+  .selection-track > button,
+  .compact-option { min-height: 1.75rem; }
+}
+
+@media (pointer: coarse) {
+  .selection-track > button,
+  .context-picker,
+  .compact-option { min-height: 2.5rem; }
+}
+
 /* Let complete options move to the next row before their labels break. */
 .selection-track {
   flex-wrap: wrap;

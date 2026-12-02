@@ -1,3 +1,5 @@
+import { useBoardTransition } from './use-board-transition'
+import { NeckViewport } from './neck-viewport'
 import {
   DOUBLE_MARKERS,
   FRET_MARKERS,
@@ -5,6 +7,7 @@ import {
   SCALE_DEGREE_COLORS,
   STRING_LABELS,
   noteName,
+  degreeNoteName,
 } from '@/lib/music'
 import {
   FINGER_COLORS,
@@ -93,6 +96,9 @@ export function FingeringFretboard({
     }
   }
   const unionNotes = [...unionMap.values()]
+  const boardRef = useBoardTransition(
+    [results[0].root, results[0].anchorString, results.map(r => r.startFinger), scaleLabel, unionNotes.map(n => n.degree), labelMode, showAll, octavesOnly, traditionalPositions.length, showAllTraditional].join('|'),
+  )
   const octavePairs = computeOctavePairs(
     results[0].anchorString,
     results[0].rootFret,
@@ -227,12 +233,9 @@ export function FingeringFretboard({
   })()
 
   return (
-    <div
-      className="-mx-4 w-[calc(100%+2rem)] pb-2 sm:mx-0 sm:w-full"
-      role="img"
-      aria-label={`Guitar fretboard showing ${noteName(results[0].root)} ${scaleLabel} ${octavesOnly ? 'repeated two-string octave groups' : `scale fingering geometry with octave pair guides${activeTraditional ? ` and ${showAllTraditional ? 'all traditional position references' : 'traditional position reference'}` : ''}`}`}
+    <NeckViewport label={`Guitar fretboard showing ${noteName(results[0].root)} ${scaleLabel} ${octavesOnly ? 'repeated two-string octave groups' : `scale fingering geometry with octave pair guides${activeTraditional ? ` and ${showAllTraditional ? 'all traditional position references' : 'traditional position reference'}` : ''}`}`}
     >
-      <svg
+      <svg ref={boardRef}
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         width={WIDTH}
         height={HEIGHT}
@@ -586,7 +589,7 @@ export function FingeringFretboard({
         {positionExitNotes.map((note) => {
           const label =
             labelMode === 'note'
-              ? noteName(note.pitchClass)
+              ? degreeNoteName(noteName(results[0].root), note.pitchClass, note.degree)
               : labelMode === 'degree'
                 ? note.degree
                 : String(note.finger)
@@ -637,7 +640,7 @@ export function FingeringFretboard({
               : SCALE_DEGREE_COLORS[n.degree]
           const label =
             labelMode === 'note'
-              ? noteName(n.pitchClass)
+              ? degreeNoteName(noteName(results[0].root), n.pitchClass, n.degree)
               : labelMode === 'degree'
                 ? n.degree
                 : String(n.finger)
@@ -696,6 +699,6 @@ export function FingeringFretboard({
           )
         })}
       </svg>
-    </div>
+      </NeckViewport>
   )
 }
