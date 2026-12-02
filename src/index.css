@@ -240,7 +240,7 @@ button[aria-pressed="true"] .shape-dot {
 
 .selection-track > button,
 .compact-option {
-  min-height: 2.25rem;
+  min-height: 2rem;
   font-size: 0.8125rem;
   line-height: 1.15;
 }
@@ -257,10 +257,11 @@ button[aria-pressed="true"] .shape-dot {
   .compact-option { min-height: 1.75rem; }
 }
 
+/* Touch keeps a little extra height, but 2.5rem made option groups dominate phone layouts. */
 @media (pointer: coarse) {
   .selection-track > button,
   .context-picker,
-  .compact-option { min-height: 2.5rem; }
+  .compact-option { min-height: 2.25rem; }
 }
 
 /* Let complete options move to the next row before their labels break. */
