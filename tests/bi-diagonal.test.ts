@@ -22,10 +22,9 @@ test('both paths trace R, third, fifth while moving in opposite fret directions'
     result.nut.nodes.slice(0, 3).map((node) => node.degree),
     ['R', '3', '5'],
   )
-  assert.deepEqual(
-    result.body.nodes.slice(0, 3).map((node) => node.degree),
-    ['R', '3', '5'],
-  )
+  // The body path takes whichever triad tone is next up, so only its root is fixed.
+  assert.equal(result.body.nodes[0].degree, 'R')
+  assert.ok(result.body.nodes.every((node) => ['R', '3', '5'].includes(node.degree!)))
   assert.ok(result.nut.nodes.at(-1)!.fret < result.nut.nodes[0].fret)
   assert.ok(result.body.nodes.at(-1)!.fret > result.body.nodes[0].fret)
 })
@@ -34,7 +33,7 @@ test('path selection avoids a cleaner-looking step that would truncate the triad
   const result = computeBiDiagonal(4, 0, scaleTemplateById('natural-minor')!)
 
   assert.deepEqual(
-    result.body.nodes.slice(0, 3).map((node) => node.degree),
+    result.nut.nodes.slice(0, 3).map((node) => node.degree),
     ['R', '♭3', '5'],
   )
 })
@@ -92,7 +91,7 @@ test('paths climb strings in order and follow their fret direction', () => {
             const a = nodes[index]
             const label = `${scale.id} root ${root} string ${anchorString} ${path.direction} step ${index}`
             const climb = b.string - a.string
-            assert.ok(path.direction === 'nut' ? climb === 1 : climb === 0 || climb === 1, label)
+            assert.equal(climb, 1, label)
             assert.ok(absolutePitch(b) > absolutePitch(a), label)
             // The B string sits a semitone closer, so G → B may move one fret back.
             assert.ok(sign * (b.fret - a.fret) >= (a.string === 3 && b.string === 4 ? -1 : 0), label)
@@ -122,20 +121,29 @@ test('major nut paths reach high E from every anchor', () => {
 test('Custom formulas ghost only the structural tone they omit', () => {
   const withoutThird = computeBiDiagonal(0, 2, createCustomScaleTemplate([0, 2, 7]))
   assert.deepEqual(withoutThird.missing, ['third'])
-  assert.ok(withoutThird.body.nodes.some((node) => node.ghost === 'third'))
-  assert.ok(withoutThird.body.nodes.every((node) => node.ghost !== 'fifth'))
+  assert.ok(withoutThird.nut.nodes.some((node) => node.ghost === 'third'))
+  assert.ok([...withoutThird.nut.nodes, ...withoutThird.body.nodes].every((node) => node.ghost !== 'fifth'))
 
   const withoutFifth = computeBiDiagonal(0, 2, createCustomScaleTemplate([0, 4, 9]))
   assert.deepEqual(withoutFifth.missing, ['fifth'])
-  assert.ok(withoutFifth.body.nodes.some((node) => node.ghost === 'fifth'))
-  assert.ok(withoutFifth.body.nodes.every((node) => node.ghost !== 'third'))
+  assert.ok(withoutFifth.nut.nodes.some((node) => node.ghost === 'fifth'))
+  assert.ok([...withoutFifth.nut.nodes, ...withoutFifth.body.nodes].every((node) => node.ghost !== 'third'))
 })
 
-test('each path picks its own root so the body keeps a full triad', () => {
+test('both paths fan out from the root and reach high E in major', () => {
   for (let root = 0; root < 12; root++) {
     for (const anchorString of ANCHOR_STRINGS) {
       const result = computeBiDiagonal(root, anchorString, scaleTemplateById('major')!)
-      assert.ok(result.body.nodes.length >= 3, `root ${root} string ${anchorString}`)
+      for (const path of [result.nut, result.body]) {
+        assert.equal(path.nodes.at(-1)!.string, 5, `root ${root} string ${anchorString} ${path.direction}`)
+      }
     }
   }
+})
+
+test('C major body path from the D string climbs one string per note', () => {
+  const result = computeBiDiagonal(0, 2, scaleTemplateById('major')!)
+  assert.deepEqual(result.body.nodes.map((node) => [node.string, node.fret, node.degree]), [
+    [2, 10, 'R'], [3, 12, '5'], [4, 13, 'R'], [5, 15, '5'],
+  ])
 })

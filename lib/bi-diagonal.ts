@@ -61,7 +61,7 @@ function nextStep(
 ): { string: number; fret: number; pitch: number } | null {
   const sign = direction === 'nut' ? -1 : 1
   const { string, fret } = current.node
-  const strings = direction === 'nut' ? [string + 1] : [string + 1, string]
+  const strings = [string + 1]
   for (const next of strings) {
     if (next >= OPEN_STRINGS.length) continue
     const slack = string === 3 && next === 4 ? -1 : 0
@@ -95,14 +95,22 @@ function computePath(
     pitch: OPEN_STRING_PITCHES[anchor.string] + anchor.fret,
   }
   const nodes = [anchor]
-  for (let i = 0; ; i++) {
-    if (direction === 'nut' && current.node.string === OPEN_STRINGS.length - 1) break
-    const target = cycle[i % cycle.length]
+  for (let i = 0; current.node.string < OPEN_STRINGS.length - 1; i++) {
+    // Nut: the next tone of the R → 3rd → 5th cycle. Body: whichever triad
+    // tone sits next above on the next string, so that path also climbs one
+    // string per note and the two paths fan out from the root like a V.
+    const targets = direction === 'nut' ? [cycle[i % cycle.length]] : cycle
+    let best: { target: (typeof cycle)[number]; pitchClass: number; found: NonNullable<ReturnType<typeof nextStep>> } | null = null
+    for (const target of targets) {
+      const ghost = target === 'third' || target === 'fifth' ? target : null
+      const semitones = ghost ? GHOST_SEMITONES[ghost] : semitonesOf(scale, target as ScaleDegree)
+      const pitchClass = (root + semitones) % 12
+      const found = nextStep(current, pitchClass, direction)
+      if (found && (!best || found.pitch < best.found.pitch)) best = { target, pitchClass, found }
+    }
+    if (!best) break
+    const { target, pitchClass, found } = best
     const ghost = target === 'third' || target === 'fifth' ? target : null
-    const semitones = ghost ? GHOST_SEMITONES[ghost] : semitonesOf(scale, target as ScaleDegree)
-    const pitchClass = (root + semitones) % 12
-    const found = nextStep(current, pitchClass, direction)
-    if (!found) break
     const node: BiDiagonalNode = ghost
       ? { string: found.string, fret: found.fret, pitchClass: null, degree: null, ghost }
       : { string: found.string, fret: found.fret, pitchClass, degree: target as ScaleDegree, ghost: null }
@@ -114,7 +122,7 @@ function computePath(
 
 // Each direction picks its own root occurrence on the anchor string, since
 // one shared root leaves one path without room (E on low E: fret 0 or 12).
-// Nut: prefer reaching high E. Body: prefer room for a full R-3rd-5th.
+// Prefer the occurrence whose path reaches high E.
 // Otherwise nearest the middle of the board, lower fret on ties.
 function chooseAnchor(
   root: number,
@@ -129,8 +137,7 @@ function chooseAnchor(
     .map((fret) =>
       computePath(root, scale, { string: anchorString, fret, pitchClass: root, degree: 'R', ghost: null }, structure, direction),
     )
-  const fits = (path: BiDiagonalPath) =>
-    direction === 'nut' ? path.nodes.at(-1)!.string === OPEN_STRINGS.length - 1 : path.nodes.length >= 3
+  const fits = (path: BiDiagonalPath) => path.nodes.at(-1)!.string === OPEN_STRINGS.length - 1
   const middle = (path: BiDiagonalPath) => Math.abs(path.nodes[0].fret - FINGERING_FRETS / 2)
   return paths.sort(
     (a, b) =>

@@ -28,7 +28,7 @@
 
 #### Fixed
 
-- Bi-diagonal paths climb the strings in order without skipping or doubling back, the path toward the nut reaches the high E string, and each direction starts from the root occurrence that gives it room.
+- Bi-diagonal paths climb one string per note without skipping or doubling back, fanning out from the root as two diagonals that reach the high E string; each direction starts from the root occurrence that gives it room.
 - The Find button names the same 5th the Find dialog asks for, so ♭5 and ♯5 scales (Locrian, Minor blues, Altered, Lydian augmented) list all three notes.
 - Note names never show double sharps or flats; those notes use the plain name instead (A# major's C## shows as D).
 - Find practice and the Recall board stay readable on small phones: the Find dialog uses the full screen width, and Recall labels enlarge below 480 px.

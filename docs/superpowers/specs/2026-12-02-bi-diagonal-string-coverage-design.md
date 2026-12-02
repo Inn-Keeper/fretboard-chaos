@@ -19,9 +19,12 @@ board has 18. Full coverage is only possible toward the nut.
 
 - **Toward the nut:** one note per string, from the starting string up to high
   E. The cycle R → 3rd → 5th → R carries on across strings.
-- **Toward the body:** strings only go up. A note stays on the current string
-  or moves to the next one, and never skips or returns. The path continues
-  until fret 18 or the high E string runs out.
+- **Toward the body (revised after review on the board):** one note per
+  string as well, climbing to the next string at the same or a higher fret.
+  Each step takes whichever triad tone (R, 3rd or 5th) sits next above, so the
+  order is not R → 3rd → 5th (in C major it is mostly R, 5, R, 5). The first
+  version kept that order and stacked three notes on one string, which read as
+  a horizontal line; the owner chose a V of two diagonals instead.
 - **Both paths:** pitch rises on every step, each step is the nearest next
   cycle tone in that direction, and no move goes against the path's fret
   direction. Equal frets are allowed, as in the move from D-string fret 5 to
