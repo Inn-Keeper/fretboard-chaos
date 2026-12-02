@@ -3,7 +3,7 @@ import { cagedShapeWindow, notesForCagedShape } from '@/lib/caged-scale'
 import { OPEN_STRING_PITCHES } from '@/lib/fingering'
 import { degreeNoteName, DOUBLE_MARKERS, FRET_MARKERS, noteName, SCALE_DEGREE_COLORS, SCALE_DEGREE_LABELS, STRING_LABELS, type ScaleDegree, type ShapeId } from '@/lib/music'
 import { cn } from '@/lib/utils'
-import { scaleStructure, type ScaleTemplate } from '@/lib/scales'
+import { scaleDisplayName, scaleStructure, type ScaleTemplate } from '@/lib/scales'
 
 export function findTargets(root: number, scale: ScaleTemplate, shape: ShapeId) {
   const available = new Set(notesForCagedShape(shape, root, scale).map(note => note.degree))
@@ -146,7 +146,7 @@ export function FindPractice({ root, scale, shapes, onClose }: Props) {
     <dialog ref={dialog} onCancel={onClose} aria-labelledby="find-heading"
       className="fixed inset-0 m-auto max-h-[90dvh] w-[min(30rem,calc(100vw-1rem))] max-w-none overflow-auto rounded-xl border border-border bg-card p-3 sm:p-4 text-foreground shadow-xl backdrop:bg-black/65">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-sm text-muted-foreground">{noteName(root)} · {shape} shape</p>
+        <p className="text-sm text-muted-foreground">{noteName(root)} {scaleDisplayName(scale)} · {shape} shape</p>
         <button type="button" className={action} onClick={onClose}>Close</button>
       </div>
       <div className="my-2 flex items-center justify-between gap-3">
