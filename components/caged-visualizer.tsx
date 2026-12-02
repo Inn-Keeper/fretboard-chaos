@@ -1,3 +1,4 @@
+import { FindPractice } from './find-practice'
 import { useState } from 'react'
 import { Fretboard } from '@/components/fretboard'
 import { SHAPE_INFO } from '@/lib/caged-notes'
@@ -23,9 +24,13 @@ type LabelMode = 'note' | 'degree'
 export function CagedVisualizer({
   root,
   scale,
+  finding = false,
+  onCloseFind,
 }: {
   root: number
   scale: ScaleTemplate
+  finding?: boolean
+  onCloseFind?: () => void
 }) {
   const [activeShapes, setActiveShapes] = useState<ShapeId[]>([...SHAPE_ORDER])
   const [colorMode, setColorMode] = useState<ColorMode>('degree')
@@ -43,6 +48,8 @@ export function CagedVisualizer({
 
   return (
     <div>
+      {finding && onCloseFind && <FindPractice root={root} scale={scale}
+        shapes={activeShapes.length ? activeShapes : SHAPE_ORDER} onClose={onCloseFind} />}
       <div className="rounded-2xl border border-border bg-card p-4 shadow-2xl sm:p-6">
         {/* Chord readout */}
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4">

@@ -1,3 +1,4 @@
+import { degreeNoteName, noteName } from '@/lib/music'
 import { useState } from 'react'
 import { BiDiagonalVisualizer } from '@/components/bi-diagonal-visualizer'
 import { CagedVisualizer } from '@/components/caged-visualizer'
@@ -14,6 +15,7 @@ import {
 } from '@/lib/scales'
 
 export function FretboardLab() {
+  const [finding, setFinding] = useState(false)
   const [root, setRoot] = useState(0)
   const [family, setFamily] = useState<ScaleFamily>('major')
   const [templateId, setTemplateId] = useState(MAJOR_SCALE.id)
@@ -45,6 +47,12 @@ export function FretboardLab() {
         onCustomChange={setCustomSemitones}
       />
 
+      <button type="button" onClick={() => setFinding(true)} className="inline-flex min-h-11 shrink-0 items-center px-2 text-xs font-semibold text-primary hover:underline md:order-last md:ml-auto md:min-h-9">
+        Find {scale.tones.filter(tone => ['R', '3', '♭3', '5'].includes(tone.degree)).map(tone =>
+          degreeNoteName(noteName(root), (root + tone.semitones) % 12, tone.degree)
+        ).join(' · ')} →
+      </button>
+
       <nav aria-label="Geometry views" className="mt-5 flex flex-wrap gap-2">
         {[
           ['#caged-scale-geometry', 'CAGED Scale Geometry'],
@@ -69,7 +77,7 @@ export function FretboardLab() {
           description="See one selected scale repeat through the five familiar CAGED shapes."
         />
         <div className="mt-10">
-          <CagedVisualizer root={root} scale={scale} />
+          <CagedVisualizer root={root} scale={scale} finding={finding} onCloseFind={() => setFinding(false)} />
         </div>
       </section>
 

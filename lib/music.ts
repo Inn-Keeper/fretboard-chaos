@@ -108,6 +108,16 @@ export function noteName(pitchClass: number): string {
   return NOTE_NAMES[((pitchClass % 12) + 12) % 12]
 }
 
+const NATURAL_PITCHES = [0, 2, 4, 5, 7, 9, 11]
+const LETTERS = 'CDEFGAB'
+
+export function degreeNoteName(rootName: string, pitch: number, degree: string): string {
+  const number = degree === 'R' ? 1 : Number(degree.match(/\d+/)?.[0])
+  const index = (LETTERS.indexOf(rootName[0]) + number - 1) % 7
+  const difference = ((pitch - NATURAL_PITCHES[index] + 18) % 12) - 6
+  return LETTERS[index] + (difference < 0 ? '♭' : '#').repeat(Math.abs(difference))
+}
+
 export function intervalOf(pitchClass: number, root: number): Interval | null {
   const semis = (((pitchClass - root) % 12) + 12) % 12
   if (semis === 0) return 'R'
