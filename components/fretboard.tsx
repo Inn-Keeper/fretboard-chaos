@@ -84,7 +84,7 @@ export function Fretboard({
       : SHAPE_COLORS[dot.shapes[0]]
 
   return (
-    <NeckViewport label={`Guitar fretboard showing ${noteName(root)} ${scaleDisplayName(scale)} in CAGED scale windows`}
+    <NeckViewport label={`Guitar fretboard showing ${noteName(root)} ${scaleDisplayName(scale)} ${shapeSummary(shapes, dots)}`}
     >
       <svg ref={boardRef}
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
@@ -241,6 +241,15 @@ export function Fretboard({
 }
 
 // Helper exported for the open-note reference used elsewhere if needed.
+// Screen-reader summary of what the board draws: which shapes, and the fret span their notes cover.
+function shapeSummary(shapes: ShapeId[], dots: { fret: number }[]): string {
+  if (!shapes.length || !dots.length) return 'in CAGED scale windows'
+  const frets = dots.map((dot) => dot.fret)
+  const span = `frets ${Math.min(...frets)}–${Math.max(...frets)}`
+  if (shapes.length === 1) return `in the CAGED ${shapes[0]} shape, ${span}`
+  return `in CAGED ${shapes.slice(0, -1).join(', ')} and ${shapes.at(-1)} shapes, ${span}`
+}
+
 export function openNoteName(stringIndex: number): string {
   return noteName(OPEN_STRINGS[stringIndex])
 }

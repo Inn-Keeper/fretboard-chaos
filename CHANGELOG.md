@@ -6,6 +6,7 @@
 
 #### Changed
 
+- The CAGED board's screen-reader label names the visible shapes and the fret span they cover, for example "C and A shapes, frets 0–5".
 - Fingering, Bi-diagonal, and Recall option rows use the same compact phone layout as the CAGED card.
 - Option buttons and chips are shorter: 2rem with a mouse and 2.25rem on touch screens, down from 2.25rem and 2.5rem.
 - On phones, the CAGED card's view options share one row where they fit (shortening "Shape outlines" to "Outlines"), with tighter shape chips and card padding.
