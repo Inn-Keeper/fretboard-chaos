@@ -176,3 +176,17 @@ test('spells scale tones by their letter distance from the tonic', async () => {
   assert.equal(degreeNoteName('C', 3, '♭3'), 'E♭')
   assert.equal(degreeNoteName('C#', 0, '7'), 'B#')
 })
+
+test('note names never use double sharps or flats', async () => {
+  const { degreeNoteName } = await import('../lib/music')
+  assert.equal(degreeNoteName('A#', 2, '3'), 'D')
+  // A# major stays sharp-based; only the doubles fall back.
+  assert.equal([0, 2, 4, 5, 7, 9, 11].map((s, i) => degreeNoteName('A#', (10 + s) % 12, ['R', '2', '3', '4', '5', '6', '7'][i])).join(' '), 'A# B# D D# E# G A')
+  assert.equal(degreeNoteName('E♭', 9, '♭5'), 'A')
+  assert.equal(degreeNoteName('D♭', 10, '♭♭7'), 'B♭')
+  assert.equal(degreeNoteName('C', 6, '♭5'), 'G♭')
+  for (const root of ['C', 'C#', 'D♭', 'D#', 'E♭', 'F#', 'G♭', 'G#', 'A♭', 'A#', 'B♭', 'B'])
+    for (let pitch = 0; pitch < 12; pitch++)
+      for (const degree of ['♭2', '2', '♯2', '♭3', '3', '4', '♯4', '♭5', '5', '♯5', '♭6', '6', '♭♭7', '♭7', '7'])
+        assert.doesNotMatch(degreeNoteName(root, pitch, degree), /##|♭♭/)
+})

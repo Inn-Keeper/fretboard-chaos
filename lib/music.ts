@@ -115,7 +115,11 @@ export function degreeNoteName(rootName: string, pitch: number, degree: string):
   const number = degree === 'R' ? 1 : Number(degree.match(/\d+/)?.[0])
   const index = (LETTERS.indexOf(rootName[0]) + number - 1) % 7
   const difference = ((pitch - NATURAL_PITCHES[index] + 18) % 12) - 6
-  return LETTERS[index] + (difference < 0 ? '♭' : '#').repeat(Math.abs(difference))
+  if (Math.abs(difference) <= 1) return LETTERS[index] + (difference < 0 ? '♭' : difference > 0 ? '#' : '')
+  // No double accidentals: fall back to the plain enharmonic (C## → D, B♭♭ → A),
+  // keeping the scale's sharp or flat direction for black keys.
+  const name = noteName(pitch)
+  return name.length === 1 || difference > 0 ? name : noteName(pitch + 1) + '♭'
 }
 
 export function intervalOf(pitchClass: number, root: number): Interval | null {
