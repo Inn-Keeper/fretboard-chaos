@@ -190,9 +190,9 @@ export function shapeRegion(notes: PlacedNote[]): ShapeRegion | null {
 
 // Interval color coding (used for the "By interval" view).
 export const INTERVAL_COLORS: Record<Interval, string> = {
-  R: 'oklch(0.8 0.15 68)', // amber
-  '3': 'oklch(0.74 0.14 162)', // emerald
-  '5': 'oklch(0.72 0.13 240)', // blue
+  R: 'oklch(0.86 0.18 68)', // amber
+  '3': 'oklch(0.82 0.18 162)', // emerald
+  '5': 'oklch(0.8 0.15 240)', // blue
 }
 
 export const INTERVAL_LABELS: Record<Interval, string> = {

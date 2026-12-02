@@ -6,6 +6,7 @@
 
 #### Changed
 
+- Root, 3rd, and 5th colors are brighter.
 - Scale tones outside the root, 3rd, and 5th are darker and partly transparent on the fretboard, so chord tones stand out.
 - The Find dialog's header names the scale or mode being practiced, for example "G Dorian · C shape" instead of "G · C shape".
 - The CAGED board's screen-reader label names the visible shapes and the fret span they cover, for example "C and A shapes, frets 0–5".
