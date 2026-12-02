@@ -95,8 +95,8 @@
 }
 
 @keyframes find-ring {
-  from { box-shadow: 0 0 0 0 color-mix(in oklab, currentColor 55%, transparent); }
-  to { box-shadow: 0 0 0 0.6rem transparent; }
+  from { opacity: 0.7; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.9); }
 }
 
 @keyframes find-shake {
@@ -116,14 +116,25 @@
   45% { transform: scale(1.25); }
 }
 
-.find-dot { animation: find-pop 320ms ease-out both, find-ring 600ms ease-out 120ms; color: #111; }
+.find-dot, .find-ring, .find-miss, .find-cell { transform-box: fill-box; transform-origin: center; }
+.find-dot { animation: find-pop 320ms ease-out both; }
+.find-ring { animation: find-ring 600ms ease-out 120ms both; }
 .find-miss { animation: find-miss 1200ms ease-out both; }
-.find-cell:has(.find-miss) { animation: find-shake 260ms ease-in-out; background-color: color-mix(in oklab, #f87171 18%, transparent); }
+.find-cell:has(.find-miss) { animation: find-shake 260ms ease-in-out; }
+.find-cell:has(.find-miss) .find-hit { fill: color-mix(in oklab, #f87171 18%, transparent); }
+.find-cell:hover .find-hit { fill: oklch(1 0 0 / 6%); }
+.find-cell:focus-visible .find-hit { stroke: var(--ring); stroke-width: 2; }
 .find-progress { transition: background-color 240ms ease-out, transform 240ms ease-out; }
 .find-progress.is-found { transform: scale(1.15); }
 .find-heading { animation: cue-arrival 260ms ease-out both; }
-.find-playing { animation: find-ring 550ms ease-out 2; color: var(--primary); }
+.find-playing { animation: find-playing 550ms ease-out 2; }
+
+@keyframes find-playing {
+  from { box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 55%, transparent); }
+  to { box-shadow: 0 0 0 0.6rem transparent; }
+}
 .is-complete .find-dot { animation: find-pulse 420ms ease-in-out both; }
+.find-dot.is-sounding { animation: find-pulse 420ms ease-in-out both; animation-delay: 0ms !important; }
 
 @media (prefers-reduced-motion: reduce) {
   *,

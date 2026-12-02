@@ -17,7 +17,7 @@ chord shape to hearing, locating, and playing the next useful note.
 - Study compact positions, 3-notes-per-string patterns, pentatonic boxes, and two-string octave figures.
 - Show every position at once, with matching outlines and colors.
 - Trace two opposite root–third–fifth routes and use the recall exercise to rebuild a compact figure from its root. Recall marks a finished figure and offers the next root anchor.
-- Press **Find** in the toolbar to locate the root, third, and fifth one at a time inside each CAGED window, with an optional interval to hear.
+- Press **Find** in the toolbar to locate the root, third, and fifth one at a time inside each CAGED window, with an optional interval to hear. Once the window is complete, replay its tones together or click a note to hear it alone.
 - Open **How CAGED works** on the CAGED card for a short explanation of the five shapes.
 
 <p>
