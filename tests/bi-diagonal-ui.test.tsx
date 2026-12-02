@@ -41,7 +41,7 @@ test('Custom missing structure is visible and never mislabeled as a selected ton
 test('bi-diagonal draws every path node', () => {
   const html = renderToStaticMarkup(
     <BiDiagonalFretboard
-      result={computeBiDiagonal(0, 0, scaleTemplateById('major')!)}
+      results={[computeBiDiagonal(0, 0, scaleTemplateById("major")!)]}
       scale={scaleTemplateById('major')!}
       labelMode="degree"
     />,
@@ -49,4 +49,24 @@ test('bi-diagonal draws every path node', () => {
   const nut = html.match(/points="([^"]+)"[^>]*marker-end="url\(#nut-arrow\)"/)
   assert.ok(nut, 'nut path polyline')
   assert.equal(nut[1].split(' ').length, 6)
+})
+
+test('bi-diagonal Show all draws both paths from every root anchor with string labels', () => {
+  const major = scaleTemplateById('major')!
+  const html = renderToStaticMarkup(
+    <BiDiagonalFretboard
+      results={[0, 1, 2].map((string) => computeBiDiagonal(0, string, major))}
+      scale={major}
+      labelMode="degree"
+    />,
+  )
+  assert.equal(html.match(/marker-end="url\(#nut-arrow\)"/g)?.length, 3)
+  assert.equal(html.match(/marker-end="url\(#body-arrow\)"/g)?.length, 3)
+  const labels = [...html.matchAll(/data-anchor-label="([^"]+)"/g)].map((m) => m[1])
+  for (const string of ['Low E', 'A', 'D']) assert.ok(labels.includes(string), labels.join(','))
+})
+
+test('bi-diagonal exposes a Show all switch for the root anchors', () => {
+  const html = renderToStaticMarkup(<BiDiagonalVisualizer root={0} scale={scaleTemplateById('major')!} />)
+  assert.match(html, /role="switch"[^>]*aria-label="Show all root anchors"|aria-label="Show all root anchors"[^>]*role="switch"/)
 })

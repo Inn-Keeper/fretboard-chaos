@@ -19,7 +19,10 @@ export function BiDiagonalVisualizer({
 }) {
   const [anchorString, setAnchorString] = useState(2)
   const [labelMode, setLabelMode] = useState<BiDiagonalLabelMode>('degree')
-  const result = computeBiDiagonal(root, anchorString, scale)
+  const [showAll, setShowAll] = useState(false)
+  const results = (showAll ? ANCHOR_STRINGS : [anchorString]).map((string) =>
+    computeBiDiagonal(root, string, scale),
+  )
   const scaleName = scaleDisplayName(scale)
 
   return (
@@ -39,16 +42,22 @@ export function BiDiagonalVisualizer({
           <legend className="mb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground sm:tracking-widest">
             Root anchor
           </legend>
-          <SelectionTrack className="compact-track inline-flex w-full rounded-lg border border-border bg-secondary sm:p-1">
+          <SelectionTrack
+            className={cn(
+              'compact-track inline-flex w-full rounded-lg border border-border bg-secondary sm:p-1 transition-opacity',
+              showAll && 'pointer-events-none opacity-40',
+            )}
+          >
             {ANCHOR_STRINGS.map((string) => (
               <button
                 key={string}
                 type="button"
                 onClick={() => setAnchorString(string)}
                 aria-pressed={anchorString === string}
+                disabled={showAll}
                 className={cn(
                   'min-h-9 flex-1 rounded-md px-3 text-sm font-medium',
-                  anchorString === string
+                  anchorString === string && !showAll
                     ? 'bg-primary text-primary-foreground'
                     : 'text-muted-foreground hover:text-foreground',
                 )}
@@ -84,7 +93,32 @@ export function BiDiagonalVisualizer({
         </fieldset>
       </div>
 
-      <BiDiagonalFretboard result={result} scale={scale} labelMode={labelMode} />
+      <div className="mb-3 flex items-center justify-between rounded-lg border border-border bg-secondary/50 px-3 py-1.5">
+        <div>
+          <p className="text-sm font-medium text-foreground">Show all</p>
+          <p className="text-xs text-muted-foreground">Overlay the paths from every root anchor.</p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-label="Show all root anchors"
+          aria-checked={showAll}
+          onClick={() => setShowAll((v) => !v)}
+          className={cn(
+            'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors',
+            showAll ? 'bg-primary' : 'bg-muted',
+          )}
+        >
+          <span
+            className={cn(
+              'inline-block h-4 w-4 transform rounded-full bg-background transition-transform',
+              showAll ? 'translate-x-6' : 'translate-x-1',
+            )}
+          />
+        </button>
+      </div>
+
+      <BiDiagonalFretboard results={results} scale={scale} labelMode={labelMode} />
     </div>
   )
 }

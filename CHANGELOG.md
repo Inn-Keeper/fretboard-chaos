@@ -6,6 +6,7 @@
 
 #### Added
 
+- Bi-diagonal Harmony has a Show all switch that overlays the paths from the Low E, A, and D root anchors, labelling each path's starting string.
 - A Triads board shows the key's triad on each adjacent string set in root position and both inversions, one at a time or all at once.
 
 #### Changed

@@ -1,6 +1,7 @@
 import { useBoardTransition } from './use-board-transition'
 import { NeckViewport } from './neck-viewport'
 import type { BiDiagonalResult } from '@/lib/bi-diagonal'
+import { ANCHOR_LABELS } from '@/lib/fingering'
 import {
   DOUBLE_MARKERS,
   FRET_MARKERS,
@@ -27,16 +28,20 @@ const fretWireX = (fret: number) => BOARD_LEFT + fret * FRET_W
 const noteX = (fret: number) => BOARD_LEFT + (fret - 0.5) * FRET_W
 
 export function BiDiagonalFretboard({
-  result,
+  results,
   scale,
   labelMode,
 }: {
-  result: BiDiagonalResult
+  // One result per root anchor; Show all passes every anchor.
+  results: BiDiagonalResult[]
   scale: ScaleTemplate
   labelMode: BiDiagonalLabelMode
 }) {
+  // Root, scale, missing structure and context notes are the same for every anchor.
+  const result = results[0]
+  const paths = results.flatMap((r) => [r.nut, r.body])
   const boardRef = useBoardTransition(
-    [result.root, result.anchorString, scale.id, scale.tones.map(t => t.semitones), labelMode].join('|'),
+    [result.root, results.map((r) => r.anchorString), scale.id, scale.tones.map(t => t.semitones), labelMode].join('|'),
   )
   const missingDescription =
     result.missing.length > 0
@@ -52,7 +57,7 @@ export function BiDiagonalFretboard({
         : node.degree
   const points = (nodes: typeof result.nut.nodes) =>
     nodes.map((node) => `${noteX(node.fret)},${stringY(node.string)}`).join(' ')
-  const spineNodes = [...result.nut.nodes, ...result.body.nodes].filter(
+  const spineNodes = paths.flatMap((path) => path.nodes).filter(
     (node, index, nodes) =>
       nodes.findIndex(
         (candidate) =>
@@ -218,22 +223,17 @@ export function BiDiagonalFretboard({
             </g>
           ))}
 
-          <polyline
-            points={points(result.nut.nodes)}
-            fill="none"
-            stroke="#ffad45"
-            strokeWidth={2.5}
-            strokeDasharray="6 5"
-            markerEnd="url(#nut-arrow)"
-          />
-          <polyline
-            points={points(result.body.nodes)}
-            fill="none"
-            stroke="#4db5ed"
-            strokeWidth={2.5}
-            strokeDasharray="6 5"
-            markerEnd="url(#body-arrow)"
-          />
+          {paths.map((path, index) => (
+            <polyline
+              key={`${path.direction}-${index}`}
+              points={points(path.nodes)}
+              fill="none"
+              stroke={path.direction === 'nut' ? '#ffad45' : '#4db5ed'}
+              strokeWidth={2.5}
+              strokeDasharray="6 5"
+              markerEnd={`url(#${path.direction}-arrow)`}
+            />
+          ))}
 
           {spineNodes.map((node) => (
             <g key={`spine-${node.string}-${node.fret}-${node.degree ?? node.ghost}`}>
@@ -258,6 +258,26 @@ export function BiDiagonalFretboard({
               </text>
             </g>
           ))}
+
+          {/* With several anchors, name the string each path starts from. */}
+          {results.length > 1 &&
+            [...new Map(paths.map((path) => [`${path.nodes[0].string}-${path.nodes[0].fret}`, path.nodes[0]])).values()].map((root) => (
+              <text
+                key={`anchor-${root.string}-${root.fret}`}
+                data-anchor-label={ANCHOR_LABELS[root.string]}
+                x={noteX(root.fret)}
+                y={stringY(root.string) - 19}
+                textAnchor="middle"
+                fontSize={12}
+                fontWeight={700}
+                fill="oklch(0.92 0.01 260)"
+                stroke="oklch(0.2 0.01 260)"
+                strokeWidth={3}
+                paintOrder="stroke"
+              >
+                {STRING_LABELS[root.string]}
+              </text>
+            ))}
         </svg>
       </NeckViewport>
     </>
