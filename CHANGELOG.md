@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### 2026-12-02
+
+#### Changed
+
+- The root note picker opens an in-app panel of key chips instead of the browser's native list.
+
 ## v0.2.0 — 2026-12-02
 
 ### 2026-12-02
