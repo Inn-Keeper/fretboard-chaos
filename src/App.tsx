@@ -116,12 +116,11 @@ export default function App() {
 function FretboardMaps() {
   return (
     <>
-      <h1 className="sr-only">Fretboard maps</h1>
+      <header className="pt-5">
+        <h1 className="text-2xl font-semibold">Fretboard maps</h1>
+        <p className="mt-1 text-muted-foreground">Learn the neck. Make it move. Pick a key, then press Find to practice its chord tones or try Recall.</p>
+      </header>
       <FretboardLab />
-      <details className="border-t border-border py-5">
-        <summary className="cursor-pointer font-semibold">How CAGED works</summary>
-        <p className="mt-2 text-muted-foreground">Play open C, then the A shape rooted at fret 3 on the A string. Both contain C, E and G. Follow their shared notes up the neck.</p>
-      </details>
     </>
   )
 }

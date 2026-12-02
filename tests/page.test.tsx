@@ -11,6 +11,7 @@ test('the footer credits Dalton Castro and links his profiles and band', () => {
   assert.ok(html.includes('href="https://github.com/Inn-Keeper"'))
   assert.ok(html.includes('href="https://ignitedband.com"'))
   assert.match(html, /How CAGED works/)
+  assert.match(html, /Learn the neck\. Make it move\./)
   assert.match(html, /href="#recall-geometry"/)
   assert.match(html, /Recall Geometry/)
   assert.match(html, /href="#\/maps"/)

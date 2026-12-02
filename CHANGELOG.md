@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-02
+
+### Changed
+
+- Show a visible Fretboard maps title with a one-line intro and a suggested first step.
+
 ## 2026-12-01
 
 ### Changed
