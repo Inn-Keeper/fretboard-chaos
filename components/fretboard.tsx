@@ -5,6 +5,7 @@ import {
   FRET_MARKERS,
   NUM_FRETS,
   OPEN_STRINGS,
+  OTHER_SCALE_TONE,
   SCALE_DEGREE_COLORS,
   STRING_LABELS,
   SHAPE_COLORS,
@@ -212,7 +213,7 @@ export function Fretboard({
           const isRoot = dot.degree === 'R'
           const label = labelMode === 'note' ? degreeNoteName(noteName(root), dot.pitchClass, dot.degree) : dot.degree
           return (
-            <g key={`dot-${dot.string}-${dot.fret}`}>
+            <g key={`dot-${dot.string}-${dot.fret}`} opacity={color === OTHER_SCALE_TONE ? 0.55 : 1}>
               <circle
                 cx={cx}
                 cy={cy}
@@ -228,7 +229,7 @@ export function Fretboard({
                 className="font-mono"
                 fontSize={12}
                 fontWeight={600}
-                fill="oklch(0.18 0.02 60)"
+                fill={color === OTHER_SCALE_TONE ? 'oklch(0.85 0.01 260)' : 'oklch(0.18 0.02 60)'}
               >
                 {label}
               </text>

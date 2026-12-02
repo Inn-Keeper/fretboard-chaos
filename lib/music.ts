@@ -201,7 +201,8 @@ export const INTERVAL_LABELS: Record<Interval, string> = {
   '5': 'Perfect 5th',
 }
 
-const OTHER_SCALE_TONE = 'oklch(0.66 0.02 260)'
+// Darker than the chord-tone colors so root, 3rd, and 5th stand out.
+export const OTHER_SCALE_TONE = 'oklch(0.4 0.015 260)'
 
 export const SCALE_DEGREE_COLORS: Record<ScaleDegree, string> = {
   R: INTERVAL_COLORS.R,
