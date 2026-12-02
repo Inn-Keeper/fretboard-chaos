@@ -33,7 +33,6 @@ export type BiDiagonalContextNote = BiDiagonalNode & {
 export type BiDiagonalResult = {
   root: number
   anchorString: number
-  anchor: BiDiagonalNode
   structure: ScaleStructure
   missing: MissingStructure[]
   nut: BiDiagonalPath
@@ -41,70 +40,42 @@ export type BiDiagonalResult = {
   context: BiDiagonalContextNote[]
 }
 
-function positionsForDegree(
-  root: number,
-  degree: ScaleDegree,
-  scale: ScaleTemplate,
-): BiDiagonalNode[] {
-  const nodes: BiDiagonalNode[] = []
-  for (let string = 0; string < OPEN_STRINGS.length; string++) {
-    for (let fret = 0; fret <= FINGERING_FRETS; fret++) {
-      const pitchClass = (OPEN_STRINGS[string] + fret) % 12
-      const tone = scaleToneOf(pitchClass, root, scale)
-      if (tone?.degree === degree) {
-        nodes.push({ string, fret, pitchClass, degree, ghost: null })
-      }
-    }
-  }
-  return nodes
+// Pitch used to order a missing third/fifth: where a major 3rd or perfect 5th
+// would sit, so its placeholder lands on the diagonal like a real tone.
+const GHOST_SEMITONES: Record<MissingStructure, number> = { third: 4, fifth: 7 }
+
+type Step = { node: BiDiagonalNode; pitch: number }
+
+function semitonesOf(scale: ScaleTemplate, degree: ScaleDegree): number {
+  return scale.tones.find((tone) => tone.degree === degree)!.semitones
 }
 
-function middleRoot(root: number, anchorString: number): BiDiagonalNode {
-  const base = (((root - OPEN_STRINGS[anchorString]) % 12) + 12) % 12
-  const frets = [base, base + 12].filter((fret) => fret <= FINGERING_FRETS)
-  const fret = frets.sort(
-    (a, b) =>
-      Math.abs(a - FINGERING_FRETS / 2) - Math.abs(b - FINGERING_FRETS / 2) ||
-      a - b,
-  )[0]
-  return { string: anchorString, fret, pitchClass: root, degree: 'R', ghost: null }
-}
-
-function nextRealNodes(
-  current: BiDiagonalNode,
-  candidates: readonly BiDiagonalNode[],
+// Next cycle tone above `current`: on the next string (nut and body), or on the
+// same string (body only) when the next string has none in this direction.
+// Pitch rises within an octave and frets never move against the direction,
+// except one fret on the G → B step, where the B string sits a semitone closer.
+function nextStep(
+  current: Step,
+  pitchClass: number,
   direction: BiDiagonalDirection,
-  used: ReadonlySet<string>,
-): BiDiagonalNode[] {
+): { string: number; fret: number; pitch: number } | null {
   const sign = direction === 'nut' ? -1 : 1
-  const currentPitch = OPEN_STRING_PITCHES[current.string] + current.fret
-  return candidates
-    .filter(
-      (candidate) =>
-        sign * (candidate.fret - current.fret) > 0 &&
-        (direction === 'nut' ||
-          OPEN_STRING_PITCHES[candidate.string] + candidate.fret > currentPitch) &&
-        !used.has(`${candidate.string}:${candidate.fret}`),
-    )
-    .sort(
-      (a, b) =>
-        Number(a.string === current.string) - Number(b.string === current.string) ||
-        Math.abs(a.fret - current.fret) - Math.abs(b.fret - current.fret) ||
-        Math.abs(a.string - current.string) - Math.abs(b.string - current.string) ||
-        a.string - b.string,
-    )
-}
-
-function ghostNode(
-  current: BiDiagonalNode,
-  direction: BiDiagonalDirection,
-  ghost: MissingStructure,
-): BiDiagonalNode | null {
-  const fret = current.fret + (direction === 'nut' ? -2 : 2)
-  if (fret < 0 || fret > FINGERING_FRETS) return null
-  const string =
-    current.string === OPEN_STRINGS.length - 1 ? current.string - 1 : current.string + 1
-  return { string, fret, pitchClass: null, degree: null, ghost }
+  const { string, fret } = current.node
+  const strings = direction === 'nut' ? [string + 1] : [string + 1, string]
+  for (const next of strings) {
+    if (next >= OPEN_STRINGS.length) continue
+    const slack = string === 3 && next === 4 ? -1 : 0
+    let best: { string: number; fret: number; pitch: number } | null = null
+    for (let f = 0; f <= FINGERING_FRETS; f++) {
+      const pitch = OPEN_STRING_PITCHES[next] + f
+      if ((OPEN_STRINGS[next] + f) % 12 !== pitchClass) continue
+      if (pitch <= current.pitch || pitch - current.pitch > 12) continue
+      if (sign * (f - fret) < slack) continue
+      if (!best || pitch < best.pitch) best = { string: next, fret: f, pitch }
+    }
+    if (best) return best
+  }
+  return null
 }
 
 function computePath(
@@ -118,51 +89,53 @@ function computePath(
     structure.third ?? 'third',
     structure.fifth ?? 'fifth',
     'R',
-    structure.third ?? 'third',
-    structure.fifth ?? 'fifth',
-    'R',
   ]
-  const positions = new Map<ScaleDegree, BiDiagonalNode[]>()
-  for (const target of cycle) {
-    if (target !== 'third' && target !== 'fifth' && !positions.has(target)) {
-      positions.set(target, positionsForDegree(root, target, scale))
-    }
+  let current: Step = {
+    node: anchor,
+    pitch: OPEN_STRING_PITCHES[anchor.string] + anchor.fret,
   }
-
-  const continuePath = (
-    current: BiDiagonalNode,
-    cycleIndex: number,
-    used: ReadonlySet<string>,
-  ): BiDiagonalNode[] => {
-    if (cycleIndex === cycle.length) return []
-    const target = cycle[cycleIndex]
-    const candidates =
-      target === 'third' || target === 'fifth'
-        ? [ghostNode(current, direction, target)].filter(
-            (node): node is BiDiagonalNode =>
-              node !== null && !used.has(`${node.string}:${node.fret}`),
-          )
-        : nextRealNodes(current, positions.get(target) ?? [], direction, used)
-
-    let best: BiDiagonalNode[] = []
-    for (const candidate of candidates) {
-      const nextUsed = new Set(used)
-      nextUsed.add(`${candidate.string}:${candidate.fret}`)
-      const path = [
-        candidate,
-        ...continuePath(candidate, cycleIndex + 1, nextUsed),
-      ]
-      if (path.length > best.length) best = path
-      if (path.length === cycle.length - cycleIndex) return path
-    }
-    return best
+  const nodes = [anchor]
+  for (let i = 0; ; i++) {
+    if (direction === 'nut' && current.node.string === OPEN_STRINGS.length - 1) break
+    const target = cycle[i % cycle.length]
+    const ghost = target === 'third' || target === 'fifth' ? target : null
+    const semitones = ghost ? GHOST_SEMITONES[ghost] : semitonesOf(scale, target as ScaleDegree)
+    const pitchClass = (root + semitones) % 12
+    const found = nextStep(current, pitchClass, direction)
+    if (!found) break
+    const node: BiDiagonalNode = ghost
+      ? { string: found.string, fret: found.fret, pitchClass: null, degree: null, ghost }
+      : { string: found.string, fret: found.fret, pitchClass, degree: target as ScaleDegree, ghost: null }
+    nodes.push(node)
+    current = { node, pitch: found.pitch }
   }
+  return { direction, nodes }
+}
 
-  const used = new Set([`${anchor.string}:${anchor.fret}`])
-  return {
-    direction,
-    nodes: [anchor, ...continuePath(anchor, 0, used)],
-  }
+// Each direction picks its own root occurrence on the anchor string, since
+// one shared root leaves one path without room (E on low E: fret 0 or 12).
+// Nut: prefer reaching high E. Body: prefer room for a full R-3rd-5th.
+// Otherwise nearest the middle of the board, lower fret on ties.
+function chooseAnchor(
+  root: number,
+  anchorString: number,
+  scale: ScaleTemplate,
+  structure: ScaleStructure,
+  direction: BiDiagonalDirection,
+): BiDiagonalPath {
+  const base = (((root - OPEN_STRINGS[anchorString]) % 12) + 12) % 12
+  const paths = [base, base + 12]
+    .filter((fret) => fret <= FINGERING_FRETS)
+    .map((fret) =>
+      computePath(root, scale, { string: anchorString, fret, pitchClass: root, degree: 'R', ghost: null }, structure, direction),
+    )
+  const fits = (path: BiDiagonalPath) =>
+    direction === 'nut' ? path.nodes.at(-1)!.string === OPEN_STRINGS.length - 1 : path.nodes.length >= 3
+  const middle = (path: BiDiagonalPath) => Math.abs(path.nodes[0].fret - FINGERING_FRETS / 2)
+  return paths.sort(
+    (a, b) =>
+      Number(fits(b)) - Number(fits(a)) || middle(a) - middle(b) || a.nodes[0].fret - b.nodes[0].fret,
+  )[0]
 }
 
 export function computeBiDiagonal(
@@ -170,7 +143,6 @@ export function computeBiDiagonal(
   anchorString: number,
   scale: ScaleTemplate,
 ): BiDiagonalResult {
-  const anchor = middleRoot(root, anchorString)
   const structure = scaleStructure(scale)
   const missing: MissingStructure[] = []
   if (!structure.third) missing.push('third')
@@ -201,11 +173,10 @@ export function computeBiDiagonal(
   return {
     root,
     anchorString,
-    anchor,
     structure,
     missing,
-    nut: computePath(root, scale, anchor, structure, 'nut'),
-    body: computePath(root, scale, anchor, structure, 'body'),
+    nut: chooseAnchor(root, anchorString, scale, structure, 'nut'),
+    body: chooseAnchor(root, anchorString, scale, structure, 'body'),
     context,
   }
 }

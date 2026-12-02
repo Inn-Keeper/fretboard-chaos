@@ -28,15 +28,17 @@ board has 18. Full coverage is only possible toward the nut.
   G-string fret 5. One exception: the step from the G string to the B string
   may move one fret against the direction. The B string is tuned a semitone
   closer, so without this every nut path from the A string stops at G.
-- **Starting root:** both paths share one root, as before. Among the root's
-  occurrences on the chosen string (fret f or f+12, up to 18), pick the one
-  whose nut path reaches high E. If both reach it, or neither does, keep
-  today's rule: nearest the middle of the board.
+- **Starting root (revised during implementation):** each path picks its own
+  root occurrence on the chosen string (fret f or f+12, up to 18). The nut
+  path prefers the one that reaches high E; the body path prefers the one with
+  room for a full R-3rd-5th. Otherwise nearest the middle of the board. One
+  shared root left about 3 in 10 body paths without a full triad (for
+  example, E on low E is only at fret 0 or 12), so the owner chose separate
+  roots.
 
 ## Non-goals
 
 - Making the body path reach high E (not physically possible).
-- Separate starting roots for each direction (rejected).
 - Changing colours, context dots, labels, arrows or the anchor control.
 
 ## Approaches
@@ -46,8 +48,8 @@ board has 18. Full coverage is only possible toward the nut.
    one shared root.
 2. Both paths change string on every note. The body path would then drift
    toward the nut, which breaks its meaning. Rejected.
-3. Separate starting roots for each direction. This gives full coverage, but
-   the two paths no longer share a root. Rejected.
+3. Separate starting roots for each direction. First rejected, then chosen
+   during implementation for the starting root (see Goals).
 
 ## Design
 
