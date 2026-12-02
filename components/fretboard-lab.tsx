@@ -1,3 +1,4 @@
+import { TriadVisualizer } from './triad-visualizer'
 import { degreeNoteName, noteName } from '@/lib/music'
 import { useState } from 'react'
 import { BiDiagonalVisualizer } from '@/components/bi-diagonal-visualizer'
@@ -58,6 +59,7 @@ export function FretboardLab() {
         {[
           ['#caged-scale-geometry', 'CAGED'],
           ['#fingering-geometry', 'Fingering'],
+          ['#triad-geometry', 'Triads'],
           ['#bi-diagonal-harmony', 'Bi-diagonal'],
           ['#recall-geometry', 'Recall'],
         ].map(([href, label]) => (
@@ -82,6 +84,10 @@ export function FretboardLab() {
         <div>
           <FingeringVisualizer root={root} scale={scale} />
         </div>
+      </section>
+
+      <section id="triad-geometry" className="scroll-mt-28 md:scroll-mt-14 border-t border-border py-3 sm:py-4">
+        <TriadVisualizer root={root} scale={scale} />
       </section>
 
       <section

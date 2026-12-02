@@ -4,6 +4,10 @@
 
 ### 2026-12-02
 
+#### Added
+
+- A Triads board shows the key's triad on each adjacent string set in root position and both inversions, one at a time or all at once.
+
 #### Changed
 
 - CAGED shape letters stay readable in the phone's whole-neck overview.

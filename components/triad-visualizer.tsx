@@ -67,7 +67,8 @@ export function TriadVisualizer({ root, scale }: { root: number; scale: ScaleTem
       </div>
 
       <div className="mb-3 flex flex-wrap items-end gap-x-2 gap-y-2 sm:grid sm:grid-cols-3">
-        <div>
+        {/* Four chips need the full row on phones. */}
+        <div className="basis-full sm:basis-auto">
           <p className={LABEL_CLASS}>String set</p>
           <SelectionTrack className={cn(TRACK_CLASS, 'transition-opacity', showAll && 'pointer-events-none opacity-40')}>
             {STRING_SET_LABELS.map((label, i) => (
