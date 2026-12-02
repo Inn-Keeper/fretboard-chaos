@@ -22,7 +22,7 @@ Agent: `real-user` (ai-room)
 
 - **[major] Fretboard maps, first screen:** no page title or line explaining the app. The phrase "Learn the neck. Make it move." only appears in the browser tab title. A novice faces a dense fretboard and jargon with no obvious place to start. Expected: a short line saying what it does and one suggested first step. Reproduce: open the app. Reproduced: once.
 - **[major] Fretboard maps, page structure:** CAGED, Fingering, Bi-diagonal and Recall are four tools stacked on one long page, and the toolbar links just jump between them. The easiest hands-on exercise, Recall, is last. Hypothesis: a novice would give up before scrolling that far. Reproduce: scroll from the top of Fretboard maps. Reproduced: once.
-- **[minor] "Find C · E · G →":** looks like a call to action, but only scrolls to a board that already shows those notes. Expected: something to try or a change on screen. Reproduce: click it from the top of the page. Reproduced: once.
+- **[minor, out of date after f538f0a] "Find C · E · G →":** the button now opens a step-by-step practice dialog that ends with "Window complete" and "Try the next shape". Original finding: looks like a call to action, but only scrolls to a board that already shows those notes. Expected: something to try or a change on screen. Reproduce: click it from the top of the page. Reproduced: once.
 - **[minor] "How CAGED works":** collapsed at the very bottom, one sentence long, and doesn't explain the term. Expected: help near the CAGED card. Reproduced: once.
 - **[minor] Recall at 3 / 3:** no completion message or next step (such as "try 7th chord" or "next root"), and the earlier ✕ stays visible. Reproduce: Recall phase, tap the three hidden notes. Reproduced: once.
 
