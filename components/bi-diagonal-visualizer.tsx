@@ -42,30 +42,7 @@ export function BiDiagonalVisualizer({
           <legend className="mb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground sm:tracking-widest">
             Root anchor
           </legend>
-          <SelectionTrack
-            className={cn(
-              'compact-track inline-flex w-full rounded-lg border border-border bg-secondary sm:p-1 transition-opacity',
-              showAll && 'pointer-events-none opacity-40',
-            )}
-          >
-            {ANCHOR_STRINGS.map((string) => (
-              <button
-                key={string}
-                type="button"
-                onClick={() => setAnchorString(string)}
-                aria-pressed={anchorString === string}
-                disabled={showAll}
-                className={cn(
-                  'min-h-9 flex-1 rounded-md px-3 text-sm font-medium',
-                  anchorString === string && !showAll
-                    ? 'bg-primary text-primary-foreground'
-                    : 'text-muted-foreground hover:text-foreground',
-                )}
-              >
-                {ANCHOR_LABELS[string]}
-              </button>
-            ))}
-          </SelectionTrack>
+          <BiDiagonalAnchorChips anchorString={anchorString} showAll={showAll} onSelect={setAnchorString} />
         </fieldset>
 
         <fieldset>
@@ -120,5 +97,43 @@ export function BiDiagonalVisualizer({
 
       <BiDiagonalFretboard results={results} scale={scale} labelMode={labelMode} />
     </div>
+  )
+}
+
+// Disabled while Show all is on; no chip is announced as pressed then.
+export function BiDiagonalAnchorChips({
+  anchorString,
+  showAll,
+  onSelect,
+}: {
+  anchorString: number
+  showAll: boolean
+  onSelect: (string: number) => void
+}) {
+  return (
+    <SelectionTrack
+      className={cn(
+        'compact-track inline-flex w-full rounded-lg border border-border bg-secondary sm:p-1 transition-opacity',
+        showAll && 'opacity-40',
+      )}
+    >
+      {ANCHOR_STRINGS.map((string) => (
+        <button
+          key={string}
+          type="button"
+          onClick={() => onSelect(string)}
+          aria-pressed={!showAll && anchorString === string}
+          disabled={showAll}
+          className={cn(
+            'min-h-9 flex-1 rounded-md px-3 text-sm font-medium',
+            anchorString === string && !showAll
+              ? 'bg-primary text-primary-foreground'
+              : 'text-muted-foreground hover:text-foreground',
+          )}
+        >
+          {ANCHOR_LABELS[string]}
+        </button>
+      ))}
+    </SelectionTrack>
   )
 }

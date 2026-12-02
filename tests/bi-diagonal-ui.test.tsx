@@ -70,3 +70,9 @@ test('bi-diagonal exposes a Show all switch for the root anchors', () => {
   const html = renderToStaticMarkup(<BiDiagonalVisualizer root={0} scale={scaleTemplateById('major')!} />)
   assert.match(html, /role="switch"[^>]*aria-label="Show all root anchors"|aria-label="Show all root anchors"[^>]*role="switch"/)
 })
+
+test('bi-diagonal anchor chips are not announced as pressed while Show all is on', async () => {
+  const { BiDiagonalAnchorChips } = await import('../components/bi-diagonal-visualizer')
+  const html = renderToStaticMarkup(<BiDiagonalAnchorChips anchorString={2} showAll onSelect={() => {}} />)
+  assert.doesNotMatch(html, /aria-pressed="true"/)
+})
