@@ -186,22 +186,34 @@ export function Fretboard({
             const y1 = stringY(5) - 20
             const y2 = stringY(0) + 20
             return (
-              <rect
-                key={`outline-${id}`}
-                data-shape={id}
-                data-min-fret={window.minFret}
-                data-max-fret={window.maxFret}
-                x={x1}
-                y={y1}
-                width={x2 - x1}
-                height={y2 - y1}
-                rx={16}
-                fill="transparent"
-                stroke={SHAPE_COLORS[id]}
-                strokeOpacity={0.5}
-                strokeWidth={1.5}
-                strokeDasharray="4 4"
-              />
+              <g key={`outline-${id}`}>
+                <rect
+                  data-shape={id}
+                  data-min-fret={window.minFret}
+                  data-max-fret={window.maxFret}
+                  x={x1}
+                  y={y1}
+                  width={x2 - x1}
+                  height={y2 - y1}
+                  rx={16}
+                  fill="transparent"
+                  stroke={SHAPE_COLORS[id]}
+                  strokeOpacity={0.5}
+                  strokeWidth={1.5}
+                  strokeDasharray="4 4"
+                />
+                {/* Names the box so shapes stay identifiable when colors look alike. */}
+                <text
+                  x={x1 + 14}
+                  y={y1 - 6}
+                  className="font-mono"
+                  fontSize={11}
+                  fontWeight={700}
+                  fill={SHAPE_COLORS[id]}
+                >
+                  {id}
+                </text>
+              </g>
             )
           })}
 
