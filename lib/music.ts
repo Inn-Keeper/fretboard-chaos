@@ -248,13 +248,14 @@ export const SCALE_DEGREE_LABELS: Record<ScaleDegree, string> = {
   '7': 'Major 7th',
 }
 
-// Distinct hue per shape (used for the "By shape" view). Purple avoided.
+// Distinct hue per shape (used for the "By shape" view and outlines).
+// Hues kept away from the root (68), 3rd (162), and 5th (240) colors.
 export const SHAPE_COLORS: Record<ShapeId, string> = {
-  C: 'oklch(0.8 0.15 68)', // amber
-  A: 'oklch(0.72 0.15 40)', // orange
-  G: 'oklch(0.74 0.14 162)', // emerald
-  E: 'oklch(0.74 0.12 200)', // teal
-  D: 'oklch(0.72 0.13 245)', // blue
+  C: 'oklch(0.64 0.2 285)', // violet
+  A: 'oklch(0.64 0.21 25)', // red
+  G: 'oklch(0.8 0.18 120)', // lime
+  E: 'oklch(0.76 0.12 200)', // cyan
+  D: 'oklch(0.8 0.17 350)', // pink
 }
 
 export const POSITION_COLORS = [
