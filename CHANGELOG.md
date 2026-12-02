@@ -5,6 +5,7 @@
 ### Changed
 
 - Show a visible Fretboard maps title with a one-line intro and a suggested first step.
+- Moved "How CAGED works" beside the CAGED card and explained the five shape names.
 
 ## 2026-12-01
 

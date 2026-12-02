@@ -59,7 +59,10 @@ export function CagedVisualizer({
             <h2 className="text-lg font-semibold">CAGED Scale Geometry</h2>
             <span className="sr-only">{noteName(root)} <span>{scaleDisplayName(scale)}</span></span>
           </div>
-
+          <details className="text-sm">
+            <summary className="cursor-pointer font-semibold">How CAGED works</summary>
+            <p className="mt-2 max-w-md text-muted-foreground">CAGED names five chord shapes from the open C, A, G, E and D chords. Each shape covers one region of the neck, and the five link end to end. Play open C, then the A shape rooted at fret 3 on the A string: both contain C, E and G.</p>
+          </details>
         </div>
 
         {/* Shape toggles */}
