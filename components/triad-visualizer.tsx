@@ -17,6 +17,8 @@ import { cn } from '@/lib/utils'
 type LabelMode = 'degree' | 'note'
 
 const STRING_SET_LABELS = STRING_SETS.map(set => set.map(s => STRING_LABELS[s]).join('-'))
+// Compound custom degrees act as the triad's 5th here; show only that half.
+const FIFTH_ROLE: Partial<Record<string, string>> = { '♯4/♭5': '♭5', '♯5/♭6': '♯5' }
 const INVERSION_LABELS: Record<Inversion, string> = { root: 'Root', first: '1st', second: '2nd' }
 
 // Board geometry matches the CAGED board (components/fretboard.tsx).
@@ -53,7 +55,7 @@ export function TriadVisualizer({ root, scale }: { root: number; scale: ScaleTem
   const dots = [...new Map(shapes.flatMap(s => s.notes).map(n => [`${n.string}-${n.fret}`, n])).values()]
   const title = `${noteName(root)} ${scaleDisplayName(scale)}`
   const labelOf = (n: TriadNote) =>
-    labelMode === 'note' ? degreeNoteName(noteName(root), n.pitchClass, n.degree) : n.degree
+    labelMode === 'note' ? degreeNoteName(noteName(root), n.pitchClass, n.degree) : (FIFTH_ROLE[n.degree] ?? n.degree)
 
   return (
     <div className="rounded-2xl border border-border bg-card p-3 shadow-2xl sm:p-6">

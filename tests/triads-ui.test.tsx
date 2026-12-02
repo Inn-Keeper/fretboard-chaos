@@ -27,3 +27,9 @@ test('a scale without a 5th has no triad', () => {
   assert.match(html, /has no triad/)
   assert.doesNotMatch(html, /data-triad-shape/)
 })
+
+test('compound fifths show only the fifth half as a degree label', () => {
+  const html = renderToStaticMarkup(<TriadVisualizer root={0} scale={createCustomScaleTemplate([0, 4, 6])} />)
+  assert.doesNotMatch(html, />♯4\/♭5</)
+  assert.match(html, />♭5</)
+})

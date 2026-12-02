@@ -52,9 +52,14 @@ test('minor and altered triads follow the scale', () => {
   assert.deepEqual(degreesOf(9, 'natural-minor'), new Set(['R', '♭3', '5']))
   assert.deepEqual(degreesOf(0, 'locrian'), new Set(['R', '♭3', '♭5']))
   assert.deepEqual(degreesOf(0, 'lydian-augmented'), new Set(['R', '3', '♯5']))
-  assert.deepEqual(degreesOf(0, 'minor-blues'), new Set(['R', '♭3', '♭5']))
+  assert.deepEqual(degreesOf(0, 'minor-blues'), new Set(['R', '♭3', '5']))
 })
 
 test('scales without a 3rd or 5th have no triad', () => {
   assert.equal(triadShapes(0, createCustomScaleTemplate([0, 2, 5])), null)
+})
+
+test('a natural 5 wins over a compound fifth in custom scales', () => {
+  const shapes = triadShapes(0, createCustomScaleTemplate([0, 4, 6, 7]))!
+  assert.deepEqual(new Set(shapes.flatMap(s => s.notes.map(n => n.degree))), new Set(['R', '3', '5']))
 })

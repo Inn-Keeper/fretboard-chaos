@@ -27,7 +27,10 @@ const MAX_SPAN = 5
 // one note per string, each the next triad tone above the one below it.
 // Returns null when the scale lacks a 3rd or a 5th.
 export function triadShapes(root: number, scale: ScaleTemplate): TriadShape[] | null {
-  const { third, fifth } = scaleStructure(scale)
+  const structure = scaleStructure(scale)
+  const third = structure.third
+  // A custom scale can hold both ♯4/♭5 and 5; the plain triad uses the perfect 5th.
+  const fifth = scale.tones.some(tone => tone.degree === '5') ? '5' : structure.fifth
   if (!third || !fifth) return null
   const semitonesOf = (degree: ScaleDegree) => scale.tones.find(tone => tone.degree === degree)!.semitones
   const triad: ScaleDegree[] = ['R', third, fifth]
