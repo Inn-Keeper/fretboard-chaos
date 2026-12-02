@@ -204,6 +204,9 @@ export function FindPractice({ root, scale, shapes, onClose }: Props) {
                 stroke={fret === 0 ? 'oklch(0.9 0.01 260)' : 'oklch(0.5 0.01 260)'} strokeWidth={fret === 0 ? 6 : 2} strokeLinecap="round" />
             })}
             {[0, 1, 2, 3, 4, 5].map(string => <g key={`s-${string}`}>
+              {/* Dashed lead-in shows where open strings ring, outside the fretted board. */}
+              {frets[0] === 0 && <line x1={colX(0) + 8} y1={stringY(string)} x2={boardStart} y2={stringY(string)}
+                stroke="oklch(0.72 0.01 260 / 55%)" strokeWidth={0.8 + string * 0.55} strokeDasharray="4 5" />}
               <line x1={boardStart} y1={stringY(string)} x2={boardEnd} y2={stringY(string)}
                 stroke="oklch(0.72 0.01 260)" strokeWidth={0.8 + string * 0.55} />
               <text x={14} y={stringY(string) + 4} textAnchor="middle" className="font-mono" fontSize={12} fill="oklch(0.6 0.01 260)">
