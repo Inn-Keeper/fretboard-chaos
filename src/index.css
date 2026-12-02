@@ -138,7 +138,7 @@
 
 /* Phones: tighter option groups so a card's view options can share a row. */
 @media (max-width: 30rem) {
-  .selection-track.compact-track > button { padding-inline: 0.45rem; font-size: 0.75rem; }
+  .selection-track.compact-track > button { padding-inline: 0.45rem; font-size: 0.75rem; min-width: 2.75rem; }
 }
 
 /* The Recall board scales to its container, so phone widths shrink its labels; enlarge them there. */

@@ -19,6 +19,7 @@
 - Find practice and the Recall board stay readable on small phones: the Find dialog uses the full screen width, and Recall labels enlarge below 480 px.
 - Find's Hear interval plays an octave higher, sounds the root against its octave instead of a unison, and shows when it is playing.
 - Closing Find with Escape or Close returns keyboard focus to the Find button instead of the page start.
+- Compact option buttons on phones are at least 44 px wide, so single-letter options like A, D, and 1–3 are easier to tap.
 
 ## v0.2.0 — 2026-12-02
 
