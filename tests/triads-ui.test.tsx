@@ -14,11 +14,11 @@ test('the triads board exposes string sets, inversions, show all and labels', ()
   assert.match(html, /role="switch"[^>]*aria-label="Show all triads"|aria-label="Show all triads"[^>]*role="switch"/)
 })
 
-test('by default only the G-B-E root-position shapes are drawn', () => {
+test('by default only the E-A-D root-position shapes are drawn', () => {
   const html = renderToStaticMarkup(<TriadVisualizer root={0} scale={major} />)
   const shapes = [...html.matchAll(/data-triad-shape="([^"]+)"/g)].map(m => m[1])
   assert.ok(shapes.length > 0)
-  assert.ok(shapes.every(s => s === '3-root'), shapes.join(','))
+  assert.ok(shapes.every(s => s === '0-root'), shapes.join(','))
   assert.match(html, /Guitar fretboard showing C Ionian triads/)
 })
 

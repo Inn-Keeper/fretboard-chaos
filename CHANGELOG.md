@@ -4,6 +4,10 @@
 
 ### 2026-12-02
 
+#### Changed
+
+- Bi-diagonal Harmony opens on the Low E anchor and Triads opens on the E-A-D string set.
+
 #### Added
 
 - Bi-diagonal Harmony has a Body path choice: Diagonal climbs one string per note, Along string keeps R, 3rd, 5th on each string before moving up.

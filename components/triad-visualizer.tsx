@@ -44,7 +44,7 @@ const chipClass = (active: boolean) =>
   )
 
 export function TriadVisualizer({ root, scale }: { root: number; scale: ScaleTemplate }) {
-  const [stringSet, setStringSet] = useState(3)
+  const [stringSet, setStringSet] = useState(0) // low E set
   const [inversion, setInversion] = useState<Inversion>('root')
   const [showAll, setShowAll] = useState(false)
   const [labelMode, setLabelMode] = useState<LabelMode>('degree')

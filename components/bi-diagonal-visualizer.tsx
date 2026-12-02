@@ -17,7 +17,7 @@ export function BiDiagonalVisualizer({
   root: number
   scale: ScaleTemplate
 }) {
-  const [anchorString, setAnchorString] = useState(2)
+  const [anchorString, setAnchorString] = useState(0) // low E
   const [labelMode, setLabelMode] = useState<BiDiagonalLabelMode>('degree')
   const [showAll, setShowAll] = useState(false)
   const [bodyStyle, setBodyStyle] = useState<BodyPathStyle>('diagonal')
