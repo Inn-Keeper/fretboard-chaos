@@ -87,6 +87,43 @@
   animation: cue-ring 360ms ease-out both;
 }
 
+/* Find practice: correct taps pop in, misses shake and fade, completion pulses the chord in order. */
+@keyframes find-pop {
+  0% { transform: scale(0.3); opacity: 0; }
+  60% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+@keyframes find-ring {
+  from { box-shadow: 0 0 0 0 color-mix(in oklab, currentColor 55%, transparent); }
+  to { box-shadow: 0 0 0 0.6rem transparent; }
+}
+
+@keyframes find-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-3px); }
+  40%, 80% { transform: translateX(3px); }
+}
+
+@keyframes find-miss {
+  0% { opacity: 0; transform: scale(0.6); }
+  15%, 70% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; }
+}
+
+@keyframes find-pulse {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.25); }
+}
+
+.find-dot { animation: find-pop 320ms ease-out both, find-ring 600ms ease-out 120ms; color: #111; }
+.find-miss { animation: find-miss 1200ms ease-out both; }
+.find-cell:has(.find-miss) { animation: find-shake 260ms ease-in-out; background-color: color-mix(in oklab, #f87171 18%, transparent); }
+.find-progress { transition: background-color 240ms ease-out, transform 240ms ease-out; }
+.find-progress.is-found { transform: scale(1.15); }
+.find-heading { animation: cue-arrival 260ms ease-out both; }
+.is-complete .find-dot { animation: find-pulse 420ms ease-in-out both; }
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

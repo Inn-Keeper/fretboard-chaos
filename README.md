@@ -21,7 +21,7 @@ chord shape to hearing, locating, and playing the next useful note.
 - Open **How CAGED works** on the CAGED card for a short explanation of the five shapes.
 
 <p>
-  <img src="docs/screenshots/find-practice.png" alt="Find practice dialog asking for the root" width="320">
+  <img src="docs/screenshots/find-practice.png" alt="Find practice with the root and third found, asking for the fifth" width="320">
   <img src="docs/screenshots/recall-complete.png" alt="Recall exercise showing Figure complete" width="480">
 </p>
 
