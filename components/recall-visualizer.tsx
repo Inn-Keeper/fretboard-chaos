@@ -147,6 +147,11 @@ export function RecallVisualizer({
   }
 
   const scaleName = scaleDisplayName(scale)
+  const complete = phase === 'recall' && correct.size === answerCount
+  const nextAnchor = () => {
+    setAnchorString(ANCHOR_STRINGS[(ANCHOR_STRINGS.indexOf(anchorString as (typeof ANCHOR_STRINGS)[number]) + 1) % ANCHOR_STRINGS.length])
+    reset()
+  }
 
   return (
     <div className="rounded-2xl border border-border bg-card p-4 shadow-2xl sm:p-6">
@@ -230,7 +235,15 @@ export function RecallVisualizer({
       <div className="mb-3 flex min-h-6 flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
         <span>
           {phase === 'study' && 'Memorize the figure relative to the outlined root.'}
-          {phase === 'recall' && 'Tap the frets where the hidden tones belong.'}
+          {phase === 'recall' && !complete && 'Tap the frets where the hidden tones belong.'}
+          {complete && (
+            <>
+              Figure complete.{' '}
+              <button type="button" onClick={nextAnchor} className="font-semibold text-primary hover:underline">
+                Try the next root anchor →
+              </button>
+            </>
+          )}
           {phase === 'reveal' && 'Compare the complete figure with your remembered shape.'}
         </span>
         {phase === 'recall' && (
@@ -246,7 +259,7 @@ export function RecallVisualizer({
         geometry={geometry}
         phase={phase}
         correct={correct}
-        incorrect={incorrect}
+        incorrect={complete ? new Set() : incorrect}
         onGuess={guess}
       />
     </div>
