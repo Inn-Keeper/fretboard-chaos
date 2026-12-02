@@ -169,3 +169,10 @@ test('mode display names stand alone while named scales keep their family', () =
   assert.equal(scaleDisplayName(scaleTemplateById('harmonic-major')!), 'Harmonic Major')
   assert.equal(scaleDisplayName(scaleTemplateById('harmonic-minor')!), 'Harmonic minor')
 })
+
+test('spells scale tones by their letter distance from the tonic', async () => {
+  const { degreeNoteName } = await import('../lib/music')
+  assert.equal(degreeNoteName('F', 10, '4'), 'B♭')
+  assert.equal(degreeNoteName('C', 3, '♭3'), 'E♭')
+  assert.equal(degreeNoteName('C#', 0, '7'), 'B#')
+})

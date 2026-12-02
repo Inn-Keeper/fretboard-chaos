@@ -1,4 +1,4 @@
-import { OPEN_STRINGS, noteName } from './music'
+import { OPEN_STRINGS, degreeNoteName, noteName } from './music'
 
 export type ProgressionId = 'major-251' | 'minor-251'
 export type HarmonyLayer = 'guide-tones' | 'seventh-chord' | 'tensions'
@@ -113,6 +113,10 @@ export function freeChordSymbol(root: number, degrees: HarmonyDegree[]): string 
   const suspended = !minor && !major && has('11')
   const dominant = has('♭7')
   const majorSeventh = has('7')
+  if ((minor && major) || (dominant && majorSeventh) ||
+      degrees.filter((degree) => ['♭5', '5', '♯5'].includes(degree)).length > 1) {
+    return `${noteName(root)} [${FREE_CHORD_DEGREES.filter(has).join(' ')}]`
+  }
   const halfDiminished = minor && dominant && fifth === '♭5'
 
   let suffix = ''
@@ -121,10 +125,11 @@ export function freeChordSymbol(root: number, degrees: HarmonyDegree[]): string 
   else if (minor && dominant) suffix = 'm7'
   else if (major && majorSeventh) suffix = 'maj7'
   else if (major && dominant) suffix = '7'
+  else if (suspended && majorSeventh) suffix = 'maj7sus4'
   else if (suspended && dominant) suffix = '7sus4'
   else if (suspended) suffix = 'sus4'
   else if (minor) suffix = 'm'
-  else if (!major && fifth === '5') suffix = '5'
+  else if (!major && !dominant && !majorSeventh && fifth === '5') suffix = '5'
   else if (dominant) suffix = '7'
   else if (majorSeventh) suffix = 'maj7'
 
@@ -132,7 +137,7 @@ export function freeChordSymbol(root: number, degrees: HarmonyDegree[]): string 
   if (fifth === '♭5' && !halfDiminished) details.push('♭5')
   if (fifth === '♯5') details.push('♯5')
   if (!fifth) details.push('no5')
-  if (!minor && !major && !suspended && fifth !== '5') details.unshift('no3')
+  if (!minor && !major && !suspended && suffix !== '5') details.unshift('no3')
 
   ;(['♭9', '9', '11', '♯11', '♭13', '13'] as const).forEach((degree) => {
     if (!has(degree) || (suspended && degree === '11')) return
@@ -204,7 +209,7 @@ function progression(key: number, id: ProgressionId): Chord[] {
       chord(
         second,
         'iiø7',
-        `${noteName(second)}m7♭5`,
+        `${degreeNoteName(noteName(key), second, '2')}m7♭5`,
         [3, '♭3'],
         [6, '♭5'],
         [10, '♭7'],
@@ -217,7 +222,7 @@ function progression(key: number, id: ProgressionId): Chord[] {
       chord(
         fifth,
         'V7',
-        `${noteName(fifth)}7`,
+        `${degreeNoteName(noteName(key), fifth, '5')}7`,
         [4, '3'],
         [7, '5'],
         [10, '♭7'],
@@ -246,7 +251,7 @@ function progression(key: number, id: ProgressionId): Chord[] {
     chord(
       second,
       'ii7',
-      `${noteName(second)}m7`,
+      `${degreeNoteName(noteName(key), second, '2')}m7`,
       [3, '♭3'],
       [7, '5'],
       [10, '♭7'],
@@ -259,7 +264,7 @@ function progression(key: number, id: ProgressionId): Chord[] {
     chord(
       fifth,
       'V7',
-      `${noteName(fifth)}7`,
+      `${degreeNoteName(noteName(key), fifth, '5')}7`,
       [4, '3'],
       [7, '5'],
       [10, '♭7'],
