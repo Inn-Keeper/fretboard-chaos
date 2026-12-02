@@ -12,7 +12,7 @@ export function NeckViewport({ label, children }: { label: string; children: Rea
         </button>
       </div>
       <div role="region" aria-label={label} tabIndex={0} className="overflow-x-auto">
-        <div className={overview ? '' : 'min-w-[60rem] lg:min-w-0'} role="img" aria-label={label}>
+        <div className={overview ? 'neck-overview' : 'min-w-[60rem] lg:min-w-0'} role="img" aria-label={label}>
           {children}
         </div>
       </div>

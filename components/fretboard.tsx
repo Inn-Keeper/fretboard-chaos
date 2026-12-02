@@ -206,7 +206,7 @@ export function Fretboard({
                 <text
                   x={x1 + 14}
                   y={y1 - 6}
-                  className="font-mono"
+                  className="font-mono shape-label"
                   fontSize={11}
                   fontWeight={700}
                   fill={SHAPE_COLORS[id]}

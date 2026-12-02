@@ -6,6 +6,7 @@
 
 #### Changed
 
+- CAGED shape letters stay readable in the phone's whole-neck overview.
 - Each CAGED outline shows its shape letter at the top-left corner.
 - CAGED shape colors no longer reuse the root, 3rd, and 5th colors, and C and D are easier to tell apart.
 - Root, 3rd, and 5th colors are brighter.

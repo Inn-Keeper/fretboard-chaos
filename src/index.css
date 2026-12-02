@@ -278,3 +278,11 @@ button[aria-pressed="true"] .shape-dot {
   white-space: normal;
   text-wrap: pretty;
 }
+
+/* The phone overview shrinks the neck SVG to ~35%, so 11px shape letters
+   render ~4px. Enlarge them in SVG units to land near 9px on screen. */
+@media (max-width: 63.99rem) {
+  .neck-overview .shape-label {
+    font-size: 24px;
+  }
+}
