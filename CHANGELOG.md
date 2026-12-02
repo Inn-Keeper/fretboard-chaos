@@ -6,6 +6,7 @@
 
 #### Changed
 
+- On phones, the CAGED card's view options share one row where they fit (shortening "Shape outlines" to "Outlines"), with tighter shape chips and card padding.
 - The root note picker opens an in-app panel of key chips instead of the browser's native list.
 - Find practice draws its window like the main fretboard, keeps found notes on it in their degree colors, moves to the next tone automatically, and animates correct taps, misses, progress, and completion.
 - After completing a Find window, Hear all plays its tones in order and then together, and each found note plays when clicked.

@@ -52,7 +52,7 @@ export function CagedVisualizer({
     <div>
       {finding && onCloseFind && <FindPractice root={root} scale={scale}
         shapes={activeShapes.length ? activeShapes : SHAPE_ORDER} onClose={onCloseFind} />}
-      <div className="rounded-2xl border border-border bg-card p-4 shadow-2xl sm:p-6">
+      <div className="rounded-2xl border border-border bg-card p-3 shadow-2xl sm:p-6">
         {/* Chord readout */}
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <div>
@@ -67,7 +67,7 @@ export function CagedVisualizer({
 
         {/* Shape toggles */}
         <Control label="CAGED shapes">
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
             {SHAPE_ORDER.map((id) => {
               const on = activeShapes.includes(id)
               return (
@@ -77,7 +77,7 @@ export function CagedVisualizer({
                   onClick={() => toggleShape(id)}
                   aria-pressed={on}
                   style={{ '--shape-color': SHAPE_COLORS[id] } as CSSProperties}
-                  className="shape-option compact-option flex items-center gap-1.5 rounded-lg border border-border bg-secondary px-2.5 font-mono text-sm font-semibold hover:bg-accent"
+                  className="shape-option compact-option flex items-center gap-1.5 rounded-lg border border-border bg-secondary px-1.5 font-mono sm:px-2.5 text-sm font-semibold hover:bg-accent"
                 >
                   <span aria-hidden="true" className="shape-dot" style={{ color: SHAPE_COLORS[id] }} />
                   {id}
@@ -87,7 +87,7 @@ export function CagedVisualizer({
             <button
               type="button"
               onClick={setAll}
-              className="compact-option rounded-lg border border-border bg-transparent px-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent"
+              className="compact-option rounded-lg border border-border bg-transparent px-2 text-sm sm:px-2.5 font-medium text-muted-foreground transition-colors hover:bg-accent"
             >
               {allOn ? 'Clear all' : 'Show all'}
             </button>
@@ -95,7 +95,7 @@ export function CagedVisualizer({
         </Control>
 
         {/* View options */}
-        <div className="mb-4 grid gap-2 sm:grid-cols-3">
+        <div className="mb-4 flex flex-wrap items-end gap-x-2 gap-y-2 sm:grid sm:grid-cols-3">
           <Segmented
             label="Color by"
             value={colorMode}
@@ -116,6 +116,7 @@ export function CagedVisualizer({
           />
           <Segmented
             label="Shape outlines"
+            shortLabel="Outlines"
             value={showOutlines ? 'on' : 'off'}
             onChange={(v) => setShowOutlines(v === 'on')}
             options={[
@@ -209,21 +210,24 @@ function Control({ label, children }: { label: string; children: React.ReactNode
 
 function Segmented({
   label,
+  shortLabel,
   value,
   onChange,
   options,
 }: {
   label: string
+  // Phones show the short label so the three option groups can share one row.
+  shortLabel?: string
   value: string
   onChange: (v: string) => void
   options: { value: string; label: string }[]
 }) {
   return (
     <div>
-      <p className="mb-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-        {label}
+      <p className="mb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground sm:tracking-widest">
+        {shortLabel ? <><span className="sm:hidden">{shortLabel}</span><span className="hidden sm:inline">{label}</span></> : label}
       </p>
-      <SelectionTrack className="inline-flex w-full rounded-lg border border-border bg-secondary p-1">
+      <SelectionTrack className="compact-track inline-flex w-full rounded-lg border border-border bg-secondary sm:p-1">
         {options.map((opt) => (
           <button
             key={opt.value}
