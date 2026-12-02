@@ -136,6 +136,12 @@
 .is-complete .find-dot { animation: find-pulse 420ms ease-in-out both; }
 .find-dot.is-sounding { animation: find-pulse 420ms ease-in-out both; animation-delay: 0ms !important; }
 
+/* The Recall board scales to its container, so phone widths shrink its labels; enlarge them there. */
+@media (max-width: 480px) {
+  .recall-label { font-size: 17px; }
+  .recall-note { font-size: 15px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

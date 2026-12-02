@@ -367,7 +367,7 @@ function RecallBoard({
               x={18}
               y={stringY(string) + 4}
               textAnchor="middle"
-              className="font-mono"
+              className="font-mono recall-label"
               fontSize={12}
               fill="oklch(0.6 0.01 260)"
             >
@@ -447,7 +447,7 @@ function RecallBoard({
                       x={fretX(fret)}
                       y={stringY(string) + 4}
                       textAnchor="middle"
-                      className="font-mono"
+                      className="font-mono recall-note"
                       fontSize={12}
                       fontWeight={600}
                       fill="oklch(0.18 0.02 60)"
@@ -469,7 +469,7 @@ function RecallBoard({
               x={fretX(fret)}
               y={height - 14}
               textAnchor="middle"
-              className="font-mono"
+              className="font-mono recall-label"
               fontSize={12}
               fill="oklch(0.55 0.01 260)"
             >

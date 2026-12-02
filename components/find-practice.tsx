@@ -23,7 +23,7 @@ const ADVANCE_MS = 600
 // Board geometry mirrors the main Fretboard (SVG user units) so the window reads as a slice of it.
 const LEFT = 34
 const FRET_W = 62
-const STRING_GAP = 40
+const STRING_GAP = 46
 const TOP = 30
 const BOARD_BOTTOM = TOP + 5 * STRING_GAP
 const stringY = (string: number) => TOP + (5 - string) * STRING_GAP
@@ -142,7 +142,7 @@ export function FindPractice({ root, scale, shapes, onClose }: Props) {
 
   return (
     <dialog ref={dialog} onCancel={onClose} aria-labelledby="find-heading"
-      className="fixed inset-0 m-auto max-h-[90dvh] w-[min(30rem,96vw)] overflow-auto rounded-xl border border-border bg-card p-4 text-foreground shadow-xl backdrop:bg-black/65">
+      className="fixed inset-0 m-auto max-h-[90dvh] w-[min(30rem,calc(100vw-1rem))] max-w-none overflow-auto rounded-xl border border-border bg-card p-3 sm:p-4 text-foreground shadow-xl backdrop:bg-black/65">
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">{noteName(root)} · {shape} shape</p>
         <button type="button" className={action} onClick={onClose}>Close</button>
@@ -185,7 +185,7 @@ export function FindPractice({ root, scale, shapes, onClose }: Props) {
         const height = BOARD_BOTTOM + 40
         const midY = TOP + 2.5 * STRING_GAP
         return (
-          <svg viewBox={`0 0 ${width} ${height}`} className={cn('block h-auto max-h-[50dvh] w-full', complete && 'is-complete')}
+          <svg viewBox={`0 0 ${width} ${height}`} className={cn('block h-auto max-h-[min(55dvh,calc(90dvh-16rem))] w-full', complete && 'is-complete')}
             role="group" aria-label={`Frets ${frets[0]} to ${frets[frets.length - 1]}`}>
             <rect x={boardStart} y={TOP - 18} width={boardEnd - boardStart} height={5 * STRING_GAP + 36} rx={6}
               fill="oklch(0.235 0.012 260)" stroke="oklch(1 0 0 / 8%)" />
@@ -209,12 +209,12 @@ export function FindPractice({ root, scale, shapes, onClose }: Props) {
                 stroke="oklch(0.72 0.01 260 / 55%)" strokeWidth={0.8 + string * 0.55} strokeDasharray="4 5" />}
               <line x1={boardStart} y1={stringY(string)} x2={boardEnd} y2={stringY(string)}
                 stroke="oklch(0.72 0.01 260)" strokeWidth={0.8 + string * 0.55} />
-              <text x={14} y={stringY(string) + 4} textAnchor="middle" className="font-mono" fontSize={12} fill="oklch(0.6 0.01 260)">
+              <text x={14} y={stringY(string) + 4} textAnchor="middle" className="font-mono" fontSize={13} fill="oklch(0.6 0.01 260)">
                 {STRING_LABELS[string]}
               </text>
             </g>)}
             {frets.map(fret => <text key={`fn-${fret}`} x={centerX(fret)} y={height - 10} textAnchor="middle"
-              className="font-mono" fontSize={12} fill="oklch(0.55 0.01 260)">{fret || 'Open'}</text>)}
+              className="font-mono" fontSize={13} fill="oklch(0.55 0.01 260)">{fret || 'Open'}</text>)}
             {[5, 4, 3, 2, 1, 0].map(string => frets.map(fret => {
               const hit = found.findIndex(note => note.string === string && note.fret === fret)
               const wrong = miss?.string === string && miss.fret === fret && hit < 0
