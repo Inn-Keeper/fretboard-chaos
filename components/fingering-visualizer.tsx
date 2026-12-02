@@ -66,7 +66,7 @@ export function FingeringVisualizer({
 
   return (
     <div id="fingering-tool" className="scroll-mt-20">
-      <div className="rounded-2xl border border-border bg-card p-4 shadow-2xl sm:p-6">
+      <div className="rounded-2xl border border-border bg-card p-3 shadow-2xl sm:p-6">
         {/* Readout */}
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <div>
@@ -90,13 +90,13 @@ export function FingeringVisualizer({
           </p>
         </div>
 
-        <div className="mb-4 grid gap-2 sm:grid-cols-3">
+        <div className="mb-4 flex flex-wrap items-end gap-x-2 gap-y-2 sm:grid sm:grid-cols-3">
           {/* Anchor string */}
           <div>
-            <p className="mb-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+            <p className="mb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground sm:tracking-widest">
               Root on string
             </p>
-            <SelectionTrack className="inline-flex w-full rounded-lg border border-border bg-secondary p-1">
+            <SelectionTrack className="compact-track inline-flex w-full rounded-lg border border-border bg-secondary sm:p-1">
               {ANCHOR_STRINGS.map((s) => (
                 <button
                   key={s}
@@ -118,12 +118,12 @@ export function FingeringVisualizer({
 
           {/* Starting finger */}
           <div>
-            <p className="mb-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+            <p className="mb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground sm:tracking-widest">
               Starting finger
             </p>
             <SelectionTrack
               className={cn(
-                'inline-flex w-full rounded-lg border border-border bg-secondary p-1 transition-opacity',
+                'compact-track inline-flex w-full rounded-lg border border-border bg-secondary sm:p-1 transition-opacity',
                 showAll && 'pointer-events-none opacity-40',
               )}
             >
@@ -149,10 +149,10 @@ export function FingeringVisualizer({
 
           {/* Labels */}
           <div>
-            <p className="mb-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+            <p className="mb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground sm:tracking-widest">
               Labels
             </p>
-            <SelectionTrack className="inline-flex w-full rounded-lg border border-border bg-secondary p-1">
+            <SelectionTrack className="compact-track inline-flex w-full rounded-lg border border-border bg-secondary sm:p-1">
               {(
                 [
                   { value: 'degree', label: 'Degrees' },

@@ -154,7 +154,7 @@ export function RecallVisualizer({
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-4 shadow-2xl sm:p-6">
+    <div className="rounded-2xl border border-border bg-card p-3 shadow-2xl sm:p-6">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <div>
           <h2 className="text-lg font-semibold">Recall Geometry</h2>
@@ -165,9 +165,9 @@ export function RecallVisualizer({
         </p>
       </div>
 
-      <div className="mb-4 grid gap-2 lg:grid-cols-3">
+      <div className="mb-4 flex flex-wrap items-end gap-x-2 gap-y-2 lg:grid lg:grid-cols-3">
         <fieldset>
-          <legend className="mb-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+          <legend className="mb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground sm:tracking-widest">
             Root anchor
           </legend>
           <Segmented>
@@ -189,7 +189,7 @@ export function RecallVisualizer({
         </fieldset>
 
         <fieldset>
-          <legend className="mb-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+          <legend className="mb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground sm:tracking-widest">
             Difficulty
           </legend>
           <Segmented>
@@ -211,7 +211,7 @@ export function RecallVisualizer({
         </fieldset>
 
         <fieldset>
-          <legend className="mb-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+          <legend className="mb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground sm:tracking-widest">
             Memory phase
           </legend>
           <Segmented>
@@ -268,7 +268,7 @@ export function RecallVisualizer({
 
 function Segmented({ children }: { children: React.ReactNode }) {
   return (
-    <SelectionTrack className="inline-flex w-full rounded-lg border border-border bg-secondary p-1">
+    <SelectionTrack className="compact-track inline-flex w-full rounded-lg border border-border bg-secondary sm:p-1">
       {children}
     </SelectionTrack>
   )

@@ -136,7 +136,7 @@
 .is-complete .find-dot { animation: find-pulse 420ms ease-in-out both; }
 .find-dot.is-sounding { animation: find-pulse 420ms ease-in-out both; animation-delay: 0ms !important; }
 
-/* Phones: tighter option groups so CAGED view options share a row. */
+/* Phones: tighter option groups so a card's view options can share a row. */
 @media (max-width: 30rem) {
   .selection-track.compact-track > button { padding-inline: 0.45rem; font-size: 0.75rem; }
 }

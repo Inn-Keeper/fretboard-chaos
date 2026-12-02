@@ -23,7 +23,7 @@ export function BiDiagonalVisualizer({
   const scaleName = scaleDisplayName(scale)
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-4 shadow-2xl sm:p-6">
+    <div className="rounded-2xl border border-border bg-card p-3 shadow-2xl sm:p-6">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <div>
           <h2 className="text-lg font-semibold">Bi-diagonal Harmony</h2>
@@ -34,12 +34,12 @@ export function BiDiagonalVisualizer({
         </p>
       </div>
 
-      <div className="mb-4 grid gap-2 sm:grid-cols-2">
+      <div className="mb-4 flex flex-wrap items-end gap-x-2 gap-y-2 sm:grid sm:grid-cols-2">
         <fieldset>
-          <legend className="mb-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+          <legend className="mb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground sm:tracking-widest">
             Root anchor
           </legend>
-          <SelectionTrack className="inline-flex w-full rounded-lg border border-border bg-secondary p-1">
+          <SelectionTrack className="compact-track inline-flex w-full rounded-lg border border-border bg-secondary sm:p-1">
             {ANCHOR_STRINGS.map((string) => (
               <button
                 key={string}
@@ -60,10 +60,10 @@ export function BiDiagonalVisualizer({
         </fieldset>
 
         <fieldset>
-          <legend className="mb-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
+          <legend className="mb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground sm:tracking-widest">
             Labels
           </legend>
-          <SelectionTrack className="inline-flex w-full rounded-lg border border-border bg-secondary p-1">
+          <SelectionTrack className="compact-track inline-flex w-full rounded-lg border border-border bg-secondary sm:p-1">
             {(['degree', 'note'] as const).map((mode) => (
               <button
                 key={mode}
