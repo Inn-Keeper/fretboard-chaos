@@ -190,3 +190,12 @@ test('note names never use double sharps or flats', async () => {
       for (const degree of ['♭2', '2', '♯2', '♭3', '3', '4', '♯4', '♭5', '5', '♯5', '♭6', '6', '♭♭7', '♭7', '7'])
         assert.doesNotMatch(degreeNoteName(root, pitch, degree), /##|♭♭/)
 })
+
+test('the Find button names the same 5th the Find dialog asks for', async () => {
+  const { findButtonTones } = await import('../lib/scales')
+  const degrees = (id: string) => findButtonTones(scaleTemplateById(id)!).map(tone => tone.degree).join(' ')
+  assert.equal(degrees('major'), 'R 3 5')
+  assert.equal(degrees('minor-blues'), 'R ♭3 ♭5')
+  assert.equal(degrees('locrian'), 'R ♭3 ♭5')
+  assert.equal(degrees('lydian-augmented'), 'R 3 ♯5')
+})

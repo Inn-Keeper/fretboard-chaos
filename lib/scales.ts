@@ -365,3 +365,10 @@ export function otherDegrees(scale: ScaleTemplate): ScaleDegree[] {
     .map((tone) => tone.degree)
     .filter((degree) => !EMPHASIZED_DEGREES.has(degree))
 }
+
+// Tones named on the Find button. Uses the same 5th as the Find dialog
+// (scaleStructure), so ♭5/♯5 scales match; both thirds stay listed for custom scales.
+export function findButtonTones(scale: ScaleTemplate): readonly ScaleTone[] {
+  const { third, fifth } = scaleStructure(scale)
+  return scale.tones.filter(tone => ['R', '3', '♭3', third, fifth].includes(tone.degree))
+}

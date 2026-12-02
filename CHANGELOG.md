@@ -23,6 +23,7 @@
 
 #### Fixed
 
+- The Find button names the same 5th the Find dialog asks for, so ♭5 and ♯5 scales (Locrian, Minor blues, Altered, Lydian augmented) list all three notes.
 - Note names never show double sharps or flats; those notes use the plain name instead (A# major's C## shows as D).
 - Find practice and the Recall board stay readable on small phones: the Find dialog uses the full screen width, and Recall labels enlarge below 480 px.
 - Find's Hear interval plays an octave higher, sounds the root against its octave instead of a unison, and shows when it is playing.

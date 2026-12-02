@@ -12,6 +12,7 @@ import {
   scaleTemplateById,
   scaleTemplatesForFamily,
   type ScaleFamily,
+  findButtonTones,
 } from '@/lib/scales'
 
 export function FretboardLab() {
@@ -49,7 +50,7 @@ export function FretboardLab() {
       />
 
       <button type="button" onClick={() => setFinding(true)} className="inline-flex min-h-11 shrink-0 items-center px-2 text-xs font-semibold text-primary hover:underline md:order-last md:ml-auto md:min-h-9">
-        Find {scale.tones.filter(tone => ['R', '3', '♭3', '5'].includes(tone.degree)).map(tone =>
+        Find {findButtonTones(scale).map(tone =>
           degreeNoteName(noteName(root), (root + tone.semitones) % 12, tone.degree)
         ).join(' · ')} →
       </button>
