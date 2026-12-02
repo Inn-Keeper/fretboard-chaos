@@ -4,7 +4,7 @@ import {
   BiDiagonalFretboard,
   type BiDiagonalLabelMode,
 } from '@/components/bi-diagonal-fretboard'
-import { computeBiDiagonal } from '@/lib/bi-diagonal'
+import { computeBiDiagonal, type BodyPathStyle } from '@/lib/bi-diagonal'
 import { ANCHOR_LABELS, ANCHOR_STRINGS } from '@/lib/fingering'
 import { noteName } from '@/lib/music'
 import { scaleDisplayName, type ScaleTemplate } from '@/lib/scales'
@@ -20,8 +20,9 @@ export function BiDiagonalVisualizer({
   const [anchorString, setAnchorString] = useState(2)
   const [labelMode, setLabelMode] = useState<BiDiagonalLabelMode>('degree')
   const [showAll, setShowAll] = useState(false)
+  const [bodyStyle, setBodyStyle] = useState<BodyPathStyle>('diagonal')
   const results = (showAll ? ANCHOR_STRINGS : [anchorString]).map((string) =>
-    computeBiDiagonal(root, string, scale),
+    computeBiDiagonal(root, string, scale, bodyStyle),
   )
   const scaleName = scaleDisplayName(scale)
 
@@ -37,12 +38,36 @@ export function BiDiagonalVisualizer({
         </p>
       </div>
 
-      <div className="mb-4 flex flex-wrap items-end gap-x-2 gap-y-2 sm:grid sm:grid-cols-2">
+      <div className="mb-4 flex flex-wrap items-end gap-x-2 gap-y-2 sm:grid sm:grid-cols-3">
         <fieldset>
           <legend className="mb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground sm:tracking-widest">
             Root anchor
           </legend>
           <BiDiagonalAnchorChips anchorString={anchorString} showAll={showAll} onSelect={setAnchorString} />
+        </fieldset>
+
+        <fieldset>
+          <legend className="mb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground sm:tracking-widest">
+            Body path
+          </legend>
+          <SelectionTrack className="compact-track inline-flex w-full rounded-lg border border-border bg-secondary sm:p-1">
+            {([['diagonal', 'Diagonal'], ['string', 'Along string']] as const).map(([style, label]) => (
+              <button
+                key={style}
+                type="button"
+                onClick={() => setBodyStyle(style)}
+                aria-pressed={bodyStyle === style}
+                className={cn(
+                  'min-h-9 flex-1 rounded-md px-3 text-sm font-medium',
+                  bodyStyle === style
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-muted-foreground hover:text-foreground',
+                )}
+              >
+                {label}
+              </button>
+            ))}
+          </SelectionTrack>
         </fieldset>
 
         <fieldset>

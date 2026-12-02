@@ -9,6 +9,9 @@ import {
 } from './scales'
 
 export type BiDiagonalDirection = 'nut' | 'body'
+// Body path shape: 'diagonal' climbs one string per note (a V with the nut
+// path); 'string' keeps R → 3rd → 5th, staying on a string until it must move.
+export type BodyPathStyle = 'diagonal' | 'string'
 export type MissingStructure = 'third' | 'fifth'
 
 export type BiDiagonalNode = {
@@ -58,10 +61,11 @@ function nextStep(
   current: Step,
   pitchClass: number,
   direction: BiDiagonalDirection,
+  allowSameString = false,
 ): { string: number; fret: number; pitch: number } | null {
   const sign = direction === 'nut' ? -1 : 1
   const { string, fret } = current.node
-  const strings = [string + 1]
+  const strings = allowSameString ? [string + 1, string] : [string + 1]
   for (const next of strings) {
     if (next >= OPEN_STRINGS.length) continue
     const slack = string === 3 && next === 4 ? -1 : 0
@@ -84,7 +88,9 @@ function computePath(
   anchor: BiDiagonalNode,
   structure: ScaleStructure,
   direction: BiDiagonalDirection,
+  bodyStyle: BodyPathStyle = 'diagonal',
 ): BiDiagonalPath {
+  const alongString = direction === 'body' && bodyStyle === 'string'
   const cycle: Array<ScaleDegree | MissingStructure> = [
     structure.third ?? 'third',
     structure.fifth ?? 'fifth',
@@ -95,17 +101,17 @@ function computePath(
     pitch: OPEN_STRING_PITCHES[anchor.string] + anchor.fret,
   }
   const nodes = [anchor]
-  for (let i = 0; current.node.string < OPEN_STRINGS.length - 1; i++) {
+  for (let i = 0; alongString || current.node.string < OPEN_STRINGS.length - 1; i++) {
     // Nut: the next tone of the R → 3rd → 5th cycle. Body: whichever triad
     // tone sits next above on the next string, so that path also climbs one
     // string per note and the two paths fan out from the root like a V.
-    const targets = direction === 'nut' ? [cycle[i % cycle.length]] : cycle
+    const targets = direction === 'nut' || alongString ? [cycle[i % cycle.length]] : cycle
     let best: { target: (typeof cycle)[number]; pitchClass: number; found: NonNullable<ReturnType<typeof nextStep>> } | null = null
     for (const target of targets) {
       const ghost = target === 'third' || target === 'fifth' ? target : null
       const semitones = ghost ? GHOST_SEMITONES[ghost] : semitonesOf(scale, target as ScaleDegree)
       const pitchClass = (root + semitones) % 12
-      const found = nextStep(current, pitchClass, direction)
+      const found = nextStep(current, pitchClass, direction, alongString)
       if (found && (!best || found.pitch < best.found.pitch)) best = { target, pitchClass, found }
     }
     if (!best) break
@@ -130,14 +136,19 @@ function chooseAnchor(
   scale: ScaleTemplate,
   structure: ScaleStructure,
   direction: BiDiagonalDirection,
+  bodyStyle: BodyPathStyle = 'diagonal',
 ): BiDiagonalPath {
   const base = (((root - OPEN_STRINGS[anchorString]) % 12) + 12) % 12
   const paths = [base, base + 12]
     .filter((fret) => fret <= FINGERING_FRETS)
     .map((fret) =>
-      computePath(root, scale, { string: anchorString, fret, pitchClass: root, degree: 'R', ghost: null }, structure, direction),
+      computePath(root, scale, { string: anchorString, fret, pitchClass: root, degree: 'R', ghost: null }, structure, direction, bodyStyle),
     )
-  const fits = (path: BiDiagonalPath) => path.nodes.at(-1)!.string === OPEN_STRINGS.length - 1
+  // Along-string body paths can't reach high E; they need room for one full triad.
+  const fits = (path: BiDiagonalPath) =>
+    direction === 'body' && bodyStyle === 'string'
+      ? path.nodes.length >= 3
+      : path.nodes.at(-1)!.string === OPEN_STRINGS.length - 1
   const middle = (path: BiDiagonalPath) => Math.abs(path.nodes[0].fret - FINGERING_FRETS / 2)
   return paths.sort(
     (a, b) =>
@@ -149,6 +160,7 @@ export function computeBiDiagonal(
   root: number,
   anchorString: number,
   scale: ScaleTemplate,
+  bodyStyle: BodyPathStyle = 'diagonal',
 ): BiDiagonalResult {
   const structure = scaleStructure(scale)
   const missing: MissingStructure[] = []
@@ -183,7 +195,7 @@ export function computeBiDiagonal(
     structure,
     missing,
     nut: chooseAnchor(root, anchorString, scale, structure, 'nut'),
-    body: chooseAnchor(root, anchorString, scale, structure, 'body'),
+    body: chooseAnchor(root, anchorString, scale, structure, 'body', bodyStyle),
     context,
   }
 }

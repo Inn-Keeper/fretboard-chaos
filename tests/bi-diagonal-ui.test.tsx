@@ -76,3 +76,10 @@ test('bi-diagonal anchor chips are not announced as pressed while Show all is on
   const html = renderToStaticMarkup(<BiDiagonalAnchorChips anchorString={2} showAll onSelect={() => {}} />)
   assert.doesNotMatch(html, /aria-pressed="true"/)
 })
+
+test('bi-diagonal offers a Body path choice', () => {
+  const html = renderToStaticMarkup(<BiDiagonalVisualizer root={0} scale={scaleTemplateById('major')!} />)
+  assert.match(html, /Body path/)
+  assert.match(html, /aria-pressed="true"[^>]*>Diagonal</)
+  assert.match(html, />Along string</)
+})

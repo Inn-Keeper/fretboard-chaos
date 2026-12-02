@@ -147,3 +147,28 @@ test('C major body path from the D string climbs one string per note', () => {
     [2, 10, 'R'], [3, 12, '5'], [4, 13, 'R'], [5, 15, '5'],
   ])
 })
+
+test('the along-string body path keeps R, 3rd, 5th on each string', () => {
+  const result = computeBiDiagonal(0, 2, scaleTemplateById('major')!, 'string')
+  assert.deepEqual(result.body.nodes.map((node) => [node.string, node.fret, node.degree]), [
+    [2, 10, 'R'], [2, 14, '3'], [2, 17, '5'], [3, 17, 'R'], [4, 17, '3'],
+  ])
+  assert.deepEqual(result.nut, computeBiDiagonal(0, 2, scaleTemplateById('major')!).nut)
+})
+
+test('along-string body paths never skip or return to a string and keep a full triad', () => {
+  for (const scale of SCALE_TEMPLATES) {
+    for (let root = 0; root < 12; root++) {
+      for (const anchorString of ANCHOR_STRINGS) {
+        const { body } = computeBiDiagonal(root, anchorString, scale, 'string')
+        const label = `${scale.id} root ${root} string ${anchorString}`
+        body.nodes.slice(1).forEach((b, index) => {
+          const a = body.nodes[index]
+          assert.ok(b.string - a.string === 0 || b.string - a.string === 1, label)
+          assert.ok(b.fret >= a.fret - (a.string === 3 && b.string === 4 ? 1 : 0), label)
+        })
+        if (scale.id === 'major') assert.ok(body.nodes.length >= 3, label)
+      }
+    }
+  }
+})
