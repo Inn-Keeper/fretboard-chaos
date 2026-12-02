@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { cagedShapeWindow, notesForCagedShape } from '@/lib/caged-scale'
 import { OPEN_STRING_PITCHES } from '@/lib/fingering'
 import { degreeNoteName, DOUBLE_MARKERS, FRET_MARKERS, noteName, SCALE_DEGREE_COLORS, SCALE_DEGREE_LABELS, STRING_LABELS, type ScaleDegree, type ShapeId } from '@/lib/music'
@@ -48,7 +48,9 @@ export function FindPractice({ root, scale, shapes, onClose }: Props) {
   const frets = Array.from({ length: window.maxFret - window.minFret + 1 }, (_, i) => window.minFret + i)
   const action = 'min-h-10 rounded-md border border-border px-3 text-sm hover:bg-accent'
 
-  useEffect(() => {
+  // Layout-effect cleanup runs before React detaches the dialog, so close() still
+  // returns focus to the control that opened it (the browser's built-in restore).
+  useLayoutEffect(() => {
     const element = dialog.current!
     element.showModal()
     return () => {
