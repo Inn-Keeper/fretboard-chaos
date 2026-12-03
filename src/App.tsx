@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { FretboardLab } from '@/components/fretboard-lab'
-import { FindByEar } from '@/components/find-by-ear'
+import { FindByEar, type EarHandoff } from '@/components/find-by-ear'
 import { ThroughChanges } from '@/components/through-changes'
 import { cn } from '@/lib/utils'
 
@@ -15,9 +15,14 @@ function pageFromHash(): Page {
 
 export default function App() {
   const [page, setPage] = useState<Page>(pageFromHash)
+  const [earHandoff, setEarHandoff] = useState<EarHandoff>()
 
   useEffect(() => {
-    const syncPage = () => setPage(pageFromHash())
+    const syncPage = () => {
+      const next = pageFromHash()
+      if (next === 'maps') setEarHandoff(undefined)
+      setPage(next)
+    }
     window.addEventListener('hashchange', syncPage)
     return () => window.removeEventListener('hashchange', syncPage)
   }, [])
@@ -58,6 +63,7 @@ export default function App() {
               <a
                 key={item.page}
                 href={item.href}
+                onClick={item.page === 'ear' ? () => setEarHandoff(undefined) : undefined}
                 aria-current={page === item.page ? 'page' : undefined}
                 className={cn(
                   'rounded-md px-3 py-2 text-sm font-medium transition-colors',
@@ -75,8 +81,12 @@ export default function App() {
 
       <main id="main-content" tabIndex={-1} className="mx-auto max-w-6xl px-4 sm:px-6 focus:outline-none">
         {page === 'maps' && <FretboardMaps />}
-        {page === 'changes' && <ThroughChanges />}
-        {page === 'ear' && <FindByEar />}
+        {(page === 'changes' || (page === 'ear' && earHandoff)) && (
+          <div hidden={page !== 'changes'}>
+            <ThroughChanges active={page === 'changes'} onFindByEar={setEarHandoff} />
+          </div>
+        )}
+        {page === 'ear' && <FindByEar key={earHandoff ? 'transition' : 'standalone'} handoff={earHandoff} />}
       </main>
 
       <footer className="border-t border-border">

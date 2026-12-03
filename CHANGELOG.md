@@ -6,10 +6,15 @@
 
 #### Added
 
-- Find by ear offers standalone chord-tone and ascending interval practice.
+- Find by ear offers standalone chord-tone and ascending interval practice. Through changes opens the exercise with the destination chord and selected string pair.
+
+#### Changed
+
+- Through changes puts the fretboard and practice actions ahead of setup, explains each note movement, and starts timed playback from the selected chord.
 
 #### Fixed
 
+- Stopping timed practice releases the backing chord. Changing subdivision restarts the current bar so the backing and cues stay in sync.
 - Ear-training rounds move keyboard focus to the next action and skip unavailable frets.
 - Find by ear distinguishes the active exercise, correct answer, and unavailable frets.
 
