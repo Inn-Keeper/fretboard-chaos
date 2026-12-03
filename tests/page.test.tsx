@@ -21,6 +21,7 @@ test('the footer credits Dalton Castro and links his profiles and band', () => {
   assert.match(html, /id="main-content"/)
   assert.match(html, /Fretboard maps/)
   assert.match(html, /Through changes/)
+  assert.match(html, /href="#\/find-by-ear"/)
   assert.ok(
     html.indexOf('Fretboard maps') <
       html.indexOf('Find C'),

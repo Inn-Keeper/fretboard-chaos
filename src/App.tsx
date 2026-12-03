@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react'
 import { FretboardLab } from '@/components/fretboard-lab'
+import { FindByEar } from '@/components/find-by-ear'
 import { ThroughChanges } from '@/components/through-changes'
 import { cn } from '@/lib/utils'
 
-type Page = 'maps' | 'changes'
+type Page = 'maps' | 'changes' | 'ear'
 
 function pageFromHash(): Page {
-  return typeof window !== 'undefined' &&
-    window.location.hash === '#/through-changes'
-    ? 'changes'
-    : 'maps'
+  const hash = typeof window === 'undefined' ? '' : window.location.hash
+  if (hash === '#/through-changes') return 'changes'
+  if (hash === '#/find-by-ear') return 'ear'
+  return 'maps'
 }
 
 export default function App() {
@@ -43,7 +44,7 @@ export default function App() {
           </a>
           <nav
             aria-label="Primary navigation"
-            className="inline-flex rounded-lg border border-border bg-secondary p-1"
+            className="inline-flex flex-wrap rounded-lg border border-border bg-secondary p-1"
           >
             {[
               { page: 'maps' as const, href: '#/maps', label: 'Fretboard maps' },
@@ -52,6 +53,7 @@ export default function App() {
                 href: '#/through-changes',
                 label: 'Through changes',
               },
+              { page: 'ear' as const, href: '#/find-by-ear', label: 'Find by ear' },
             ].map((item) => (
               <a
                 key={item.page}
@@ -72,7 +74,9 @@ export default function App() {
       </header>
 
       <main id="main-content" tabIndex={-1} className="mx-auto max-w-6xl px-4 sm:px-6 focus:outline-none">
-        {page === 'changes' ? <ThroughChanges /> : <FretboardMaps />}
+        {page === 'maps' && <FretboardMaps />}
+        {page === 'changes' && <ThroughChanges />}
+        {page === 'ear' && <FindByEar />}
       </main>
 
       <footer className="border-t border-border">

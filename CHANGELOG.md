@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### 2026-12-03
+
+#### Added
+
+- Find by ear offers standalone chord-tone and ascending interval practice.
+
+#### Fixed
+
+- Ear-training rounds move keyboard focus to the next action and skip unavailable frets.
+- Find by ear distinguishes the active exercise, correct answer, and unavailable frets.
+
 ### 2026-12-02
 
 #### Changed
